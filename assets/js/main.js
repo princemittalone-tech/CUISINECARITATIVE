@@ -321,9 +321,9 @@ function renderCagnottes(){
     <div class="pot-card selectable" data-id="${cg.id}">
       <h3>${cg.nom}</h3>
       <p style="font-size:.9rem; color:var(--ink-soft);">${cg.description}</p>
-      <div class="pot-bar"><div class="pot-bar-fill" style="width:${pct}%;"></div></div>
+      ${cg.collecte > 0 ? `<div class="pot-bar"><div class="pot-bar-fill" style="width:${pct}%;"></div></div>
       <div class="pot-meta"><span><b style="color:var(--blue-deep);">${cg.collecte.toLocaleString('fr-FR')}</b> / ${cg.objectif.toLocaleString('fr-FR')} FCFA</span><span>${pct}%</span></div>
-      <p class="chip-count" style="margin-top:14px;">🤝 <b>${cg.contributeurs}</b> contributeurs</p>
+      <p class="chip-count" style="margin-top:14px;">🤝 <b>${cg.contributeurs}</b> contributeurs</p>` : `<p class="chip-count" style="margin-top:14px;">Objectif : <b>${cg.objectif.toLocaleString('fr-FR')} FCFA</b></p>`}
       <div class="pot-check">✓ Cagnotte sélectionnée</div>
     </div>`;
   }).join('') : '<p class="hint">Aucune cagnotte active pour le moment — revenez bientôt !</p>';
@@ -408,19 +408,17 @@ function showHourlyPaymentPanel(){
 }
 
 function confirmAndPayHourly(){
-  let waLink = 'https://wa.me/22900000000';
-  let template = "Bonjour, je souhaite finaliser le paiement de mon don {ref} d'un montant de {montant}.";
-  if(typeof ccStore !== 'undefined'){
-    const settings = ccStore.getSettings();
-    if(settings.whatsapp_paiement) waLink = settings.whatsapp_paiement;
-    if(settings.whatsapp_message) template = settings.whatsapp_message;
-    ccStore.updateDonHoraireStatut(hwLastRef, 'Confirmé');
-  }
-  const message = template
-    .replace('{ref}', hwLastRef || '')
-    .replace('{montant}', hwLastAmount.toLocaleString('fr-FR') + ' FCFA');
-  const url = waLink.includes('?') ? `${waLink}&text=${encodeURIComponent(message)}` : `${waLink}?text=${encodeURIComponent(message)}`;
-  window.location.href = url;
+  const don = ccStore.getDonHoraireByRef(hwLastRef);
+  if(!don) return;
+  ccOpenWhatsApp([
+    "Bonjour Cuisine Caritative, je souhaite donner 1h de mon salaire.",
+    `Référence : ${don.ref}`,
+    `Montant : ${hwLastAmount.toLocaleString('fr-FR')} FCFA`,
+    `Cagnotte : ${don.cagnotteNom}`,
+    `Chaque mois : ${don.recurrent ? 'oui' : 'non'}`,
+    `Nom : ${don.nom}`,
+    `Contact : ${don.contact}`,
+  ]);
 }
 
 const orderState = {
@@ -558,7 +556,7 @@ function renderStep(){
   const nextBtn = document.getElementById('order-next');
   if(prevBtn) prevBtn.style.visibility = orderState.step === 1 ? 'hidden' : 'visible';
   if(nextBtn){
-    nextBtn.textContent = orderState.step === orderState.totalSteps ? 'Confirmer et payer le dépôt' : 'Continuer';
+    nextBtn.textContent = orderState.step === orderState.totalSteps ? 'Valider ma demande' : 'Continuer';
   }
 
   if(orderState.step === orderState.totalSteps){
@@ -596,6 +594,7 @@ function submitOrder(e){
   document.getElementById('order-confirmation').style.display = 'block';
   document.getElementById('order-ref').textContent = ref;
   document.querySelector('.wizard-track').style.display = 'none';
+  document.querySelector('.wizard-actions').style.display = 'none';
 }
 
 function renderSummary(){
@@ -629,21 +628,30 @@ function showPaymentPanel(){
 
 function confirmAndPay(){
   const depot = Math.round(orderState.packagePrice * 0.3);
-  let waLink = 'https://wa.me/22900000000';
-  let template = "Bonjour, je souhaite finaliser le paiement de mon don {ref} d'un montant de {montant}.";
-  if(typeof ccStore !== 'undefined'){
-    const settings = ccStore.getSettings();
-    if(settings.whatsapp_paiement) waLink = settings.whatsapp_paiement;
-    if(settings.whatsapp_message) template = settings.whatsapp_message;
-    ccStore.updateCommandeStatut(orderState.ref, 'Confirmée');
-  }
-  const message = template
-    .replace('{ref}', orderState.ref || '')
-    .replace('{montant}', depot.toLocaleString('fr-FR') + ' FCFA');
-  const url = waLink.includes('?')
-    ? `${waLink}&text=${encodeURIComponent(message)}`
-    : `${waLink}?text=${encodeURIComponent(message)}`;
-  window.location.href = url;
+  const pay = document.querySelector('input[name="pay"]:checked');
+  const payLabel = pay ? document.querySelector(`label[for="${pay.id}"]`).textContent.trim() : '';
+  ccOpenWhatsApp([
+    "Bonjour Cuisine Caritative, je souhaite faire un don.",
+    `Référence : ${orderState.ref}`,
+    `Formule : ${orderState.package}`,
+    orderState.packagePrice ? `Prix indicatif : ${orderState.packagePrice.toLocaleString('fr-FR')} FCFA` : '',
+    orderState.packagePrice ? `Dépôt (30%) : ${depot.toLocaleString('fr-FR')} FCFA` : '',
+    `Date souhaitée : ${orderState.date.split('-').reverse().join('/')}`,
+    `Occasion : ${orderState.occasion}`,
+    orderState.zone ? `Zone : ${orderState.zone}` : '',
+    orderState.message ? `Message : ${orderState.message}` : '',
+    `Nom : ${orderState.name}`,
+    `Contact : ${orderState.contact}`,
+    `Preuves par : ${orderState.channel === 'email' ? 'email' : 'WhatsApp'}`,
+    payLabel ? `Moyen de paiement : ${payLabel}` : '',
+  ]);
+}
+
+// Le site n'a pas encore de serveur : toute demande part par WhatsApp vers
+// l'équipe, avec tous les détails, pour qu'aucune ne soit perdue.
+const CC_WHATSAPP = 'https://wa.me/22995047907';
+function ccOpenWhatsApp(lines){
+  window.location.href = `${CC_WHATSAPP}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
 }
 
 function initTracking(){
@@ -651,63 +659,25 @@ function initTracking(){
   if(!form) return;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const ref = document.getElementById('track-ref').value.trim().toUpperCase();
-    const result = document.getElementById('track-result');
-    const resultHw = document.getElementById('track-result-hw');
-    const notFound = document.getElementById('track-notfound');
-    const empty = document.getElementById('track-empty');
-    result.style.display = 'none';
-    resultHw.style.display = 'none';
-    notFound.style.display = 'none';
-    if(!ref || typeof ccStore === 'undefined') return;
-
-    const commande = ccStore.getCommandeByRef(ref);
-    const donHoraire = ccStore.getDonHoraireByRef(ref);
-
-    if(commande){
-      result.style.display = 'block';
-      if(empty) empty.style.display = 'none';
-      document.getElementById('track-ref-display').textContent = commande.ref;
-      document.getElementById('track-package-display').textContent = commande.package;
-      const stages = ['Reçue', 'Confirmée', 'En préparation', 'Réalisée'];
-      const stageIndex = stages.indexOf(commande.statut);
-      document.querySelectorAll('#track-result .track-status').forEach((el, i) => {
-        el.classList.toggle('done', stageIndex >= 0 && i <= stageIndex);
-      });
-      const mediaBox = document.getElementById('track-media-box');
-      const medias = ccStore.getMediasByRef(commande.ref);
-      if(commande.statut === 'Réalisée' && medias.length){
-        mediaBox.innerHTML = `<h3>Preuves de distribution</h3><div class="gallery-grid" style="margin-top:14px;">${
-          medias.map(m => m.dataUrl
-            ? `<div class="gallery-item" style="background:url('${m.dataUrl}') center/cover;"><span>${m.label}</span></div>`
-            : `<div class="gallery-item tone-1"><span>${m.label}</span></div>`
-          ).join('')
-        }</div>`;
-      }
-    } else if(donHoraire){
-      resultHw.style.display = 'block';
-      if(empty) empty.style.display = 'none';
-      document.getElementById('track-hw-ref-display').textContent = donHoraire.ref;
-      document.getElementById('track-hw-cause-display').textContent = donHoraire.cagnotteNom || '';
-      document.getElementById('track-hw-amount').textContent = `${Number(donHoraire.montant).toLocaleString('fr-FR')} FCFA${donHoraire.recurrent ? ' — renouvelé chaque mois' : ''}`;
-      const stages = ['Reçu', 'Confirmé'];
-      const stageIndex = stages.indexOf(donHoraire.statut);
-      document.querySelectorAll('#track-result-hw .track-status').forEach((el, i) => {
-        el.classList.toggle('done', stageIndex >= 0 && i <= stageIndex);
-      });
-    } else {
-      notFound.style.display = 'block';
-    }
+    ccOpenWhatsApp([
+      "Bonjour Cuisine Caritative, je souhaite savoir où en est mon don.",
+      `Référence : ${document.getElementById('track-ref').value.trim().toUpperCase()}`,
+    ]);
   });
 }
 
-function initSimpleForm(formId, confirmId){
+// Envoie par WhatsApp le contenu d'un formulaire (libellé + valeur de chaque champ).
+function initWhatsAppForm(formId, intro){
   const form = document.getElementById(formId);
   if(!form) return;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    form.style.display = 'none';
-    const confirmBox = document.getElementById(confirmId);
-    if(confirmBox) confirmBox.style.display = 'block';
+    const lines = [intro];
+    form.querySelectorAll('input, select, textarea').forEach(field => {
+      const label = form.querySelector(`label[for="${field.id}"]`);
+      const value = field.tagName === 'SELECT' ? field.selectedOptions[0].textContent : field.value;
+      if(value.trim()) lines.push(`${label ? label.textContent.trim() : field.id} : ${value.trim()}`);
+    });
+    ccOpenWhatsApp(lines);
   });
 }

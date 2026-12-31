@@ -50,7 +50,6 @@ function ccRenderCalendar(containerId, opts){
           disabled = true;
         } else {
           cls += ' cal-available';
-          sub = `<small>${restant} pl.</small>`;
         }
         if(selected === iso) cls += ' cal-selected';
       } else {
