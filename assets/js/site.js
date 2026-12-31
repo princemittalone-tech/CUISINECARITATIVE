@@ -1,5 +1,5 @@
 /* ============================================================
-   CUISINE CARITATIVE — Contenu du site piloté par l'admin
+   CUISINE CARITATIVE : Contenu du site piloté par l'admin
    Affiche sur les pages publiques : statistiques, galerie « Nos actions »,
    blog, À propos, contacts, réseaux sociaux, pied de page, images
    personnalisées. Le HTML statique reste en secours si une donnée manque.
@@ -52,7 +52,7 @@ function ccRendreSite(){
 
   const tr = stats.transparence;
   if(tr && (tr.lignes || []).length){
-    const titre = `${tr.titre || 'Rapport'}${tr.periode ? ' — ' + tr.periode : ''}`;
+    const titre = `${tr.titre || 'Rapport'}${tr.periode ? ', ' + tr.periode : ''}`;
     if($('transparence-rapport')){
       $('transparence-rapport').hidden = false;
       $('transparence-rapport').innerHTML =
@@ -90,8 +90,8 @@ function ccRendreSite(){
     const cards = contacts.filter(c => c.affichage !== 'pied').map(c => {
       const l = safeUrl(c.lien);
       let body;
-      if(c.lien && /^(tel:|https:\/\/wa\.me)/i.test(c.lien)) body = `<a href="${esc(l)}" class="btn btn-blue btn-sm">${esc(c.valeur)}</a>`;
-      else if(c.lien) body = `<p><a href="${esc(l)}" style="color:var(--blue-deep);font-weight:600;">${esc(c.valeur)}</a></p>`;
+      if(c.lien && /^(tel:|https:\/\/wa\.me)/i.test(c.lien)) body = `<a href="${esc(l)}" class="btn btn-bleu btn-sm">${esc(c.valeur)}</a>`;
+      else if(c.lien) body = `<p><a href="${esc(l)}" style="color:var(--bleu-nuit);font-weight:600;">${esc(c.valeur)}</a></p>`;
       else body = `<p>${esc(c.valeur)}</p>`;
       return `<div class="contact-info-card"><h3>${esc(c.libelle)}</h3>${c.description ? `<p>${esc(c.description)}</p>` : ''}${body}</div>`;
     }).join('');
@@ -110,7 +110,7 @@ function ccRendreSite(){
     if($('ap-engagements')) $('ap-engagements').innerHTML = (ap.engagements || []).map(e =>
       `<div class="badge-dignite"><svg viewBox="0 0 24 24"><path d="${ICONS[e.icone] || ICONS.shield}"/></svg><div><h3 style="margin-bottom:6px;">${esc(e.titre)}</h3><p>${esc(e.texte)}</p></div></div>`).join('');
     if($('ap-equipe')) $('ap-equipe').innerHTML = `<h2>${esc(ap.equipe_titre)}</h2><p>${esc(ap.equipe_texte)}</p><a href="contact.html" class="btn btn-outline">Nous écrire</a>`;
-    if($('ap-signalement')) $('ap-signalement').innerHTML = `<span class="eyebrow">${esc(ap.signalement_badge)}</span><h3>${esc(ap.signalement_titre)}</h3><p>${esc(ap.signalement_texte)}</p><a href="contact.html" class="btn btn-blue btn-block">Faire un signalement</a>`;
+    if($('ap-signalement')) $('ap-signalement').innerHTML = `<span class="eyebrow">${esc(ap.signalement_badge)}</span><h3>${esc(ap.signalement_titre)}</h3><p>${esc(ap.signalement_texte)}</p><a href="contact.html" class="btn btn-bleu btn-block">Faire un signalement</a>`;
   }
 
   /* ---------- Nos actions : galerie photos / vidéos ---------- */
@@ -128,7 +128,7 @@ function ccRendreSite(){
     const stage = box.querySelector('.lb-stage');
     stage.innerHTML = '';
     const cap = box.querySelector('.lb-cap');
-    cap.textContent = [a.titre, [a.lieu, a.periode].filter(Boolean).join(' · ')].filter(Boolean).join(' — ');
+    cap.textContent = [a.titre, [a.lieu, a.periode].filter(Boolean).join(' · ')].filter(Boolean).join(', ');
     const ext = a.videoUrl ? ccMedia.parseVideoUrl(a.videoUrl) : null;
     if(a.type === 'video' && ext && ext.type === 'embed'){
       stage.innerHTML = `<iframe src="${esc(ext.src)}" title="${esc(a.titre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
@@ -199,7 +199,7 @@ function ccRendreSite(){
           <p class="blog-meta">${fmtDate(a.date)}</p>
           <h3 style="font-size:1.15rem;">${esc(a.titre)}</h3>
           <p>${esc(a.extrait)}</p>
-          ${String(a.contenu || '').trim() !== String(a.extrait || '').trim() ? `<a href="article.html?id=${encodeURIComponent(a.id)}" style="color:var(--blue-deep); font-weight:600;">Lire l'article →</a>` : ''}
+          ${String(a.contenu || '').trim() !== String(a.extrait || '').trim() ? `<a href="article.html?id=${encodeURIComponent(a.id)}" style="color:var(--bleu-nuit); font-weight:600;">Lire l'article →</a>` : ''}
         </div>
       </article>`).join('') : '<p class="hint">Aucun article pour le moment.</p>';
     $('blog-grid').querySelectorAll('.blog-thumb[data-media]').forEach(el => { const id = el.getAttribute('data-media'); if(id) ccMedia.paint(el, id); });
@@ -213,7 +213,7 @@ function ccRendreSite(){
     if(!a || !a.publie){
       root.innerHTML = '<h1>Article introuvable</h1><p>Cet article n\'existe pas ou n\'est plus publié.</p><a href="blog.html" class="btn btn-outline">← Retour au blog</a>';
     } else {
-      document.title = a.titre + ' — Cuisine Caritative';
+      document.title = a.titre + ' | Cuisine Caritative';
       const paras = String(a.contenu || '').split(/\n{2,}/).map(p => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('');
       root.innerHTML = `
         <p class="blog-meta">${fmtDate(a.date)}${a.auteur ? ' · ' + esc(a.auteur) : ''}</p>

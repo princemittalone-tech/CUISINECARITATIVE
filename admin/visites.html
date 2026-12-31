@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visiteurs | Gestion Cuisine Caritative</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231i">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <h1 id="admin-title">Visiteurs</h1>
+        <p id="admin-subtitle" class="hint">Vérifiez le paiement sur votre téléphone, puis confirmez.</p>
+      </div>
+    </div>
+
+    <div class="vi-outils">
+      <div class="admin-tabs" id="visites-periode"></div>
+      <div class="vi-rapport"><button type="button" class="btn btn-accent btn-sm" id="visites-copier">Copier le rapport pour l'agent Product Manager</button><button type="button" class="btn btn-outline btn-sm" id="visites-fichier">Télécharger</button></div>
+    </div>
+    <div id="visites"><p class="hint">Chargement des visites</p></div>
+  </main>
+</div>
+<script src="../assets/js/store.js?v=20261231i"></script>
+<script src="../assets/js/serveur.js?v=20261231i"></script>
+<script src="../assets/js/admin.js?v=20261231i"></script>
+<script>
+adminOuvrir(() => {
+adminRenderShell('visites.html', 'Visiteurs', 'Ce que font les visiteurs du site. Aucun nom ni numéro n\'est enregistré.');
+adminRenderVisites();
+});
+</script>
+</body>
+</html>

@@ -71,5 +71,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/don-horaire",
+      "destination": "/heure-de-salaire",
+      "permanent": true
+    },
+    {
+      "source": "/admin/dons-horaire",
+      "destination": "/admin/commandes",
+      "permanent": false
+    }
   ]
 }

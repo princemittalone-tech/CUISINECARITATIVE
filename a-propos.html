@@ -3,19 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1D5975">
+<meta name="theme-color" content="#123F59">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cuisine Caritative">
-<meta property="og:title" content="Notre histoire — Cuisine Caritative">
+<meta property="og:title" content="Notre histoire | Cuisine Caritative">
 <meta property="og:description" content="Depuis 2020, Cuisine Caritative distribue des repas et des vivres à Cotonou. Découvrez notre histoire, notre mission et nos valeurs.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Notre histoire — Cuisine Caritative">
+<meta name="twitter:title" content="Notre histoire | Cuisine Caritative">
 <meta name="twitter:description" content="Depuis 2020, Cuisine Caritative distribue des repas et des vivres à Cotonou. Découvrez notre histoire, notre mission et nos valeurs.">
-<title>Notre histoire — Cuisine Caritative</title>
+<meta property="og:image" content="https://cuisinecaritative.vercel.app/assets/img/partage.png">
+<title>Notre histoire | Cuisine Caritative</title>
 <meta name="robots" content="index, follow">
 <meta name="description" content="Depuis 2020, Cuisine Caritative distribue des repas et des vivres à Cotonou. Découvrez notre histoire, notre mission et nos valeurs.">
-<link rel="icon" href="assets/img/logo-icone.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261231c">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/style.css?v=20261231i">
 </head>
 <body>
   <header class="site-header">
@@ -27,8 +28,8 @@
         <ul class="nav-links" id="nav-links">
           <li><a href="index.html">Accueil</a></li>
           <li><a href="comment-ca-marche.html">Comment ça marche</a></li>
-          <li><a href="packages.html">Nos packages</a></li>
-          <li><a href="don-horaire.html">1h de mon salaire</a></li>
+          <li><a href="packages.html">Nos formules</a></li>
+          <li><a href="heure-de-salaire.html">1h de mon salaire</a></li>
           <li><a href="galerie.html">Nos actions</a></li>
           <li><a href="organisations.html">Entreprises</a></li>
           <li><a href="a-propos.html" class="active">À propos</a></li>
@@ -38,7 +39,7 @@
       </nav>
       <div class="header-cta">
         <a href="compte/index.html" class="btn btn-outline btn-sm btn-sm-hide">Mon espace</a>
-        <a href="commande.html" class="btn btn-gold btn-sm">Faire un don</a>
+        <a href="commande.html" class="btn btn-accent btn-sm">Faire une aumône</a>
         <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
@@ -49,13 +50,11 @@
   <div class="container">
     <div class="hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow gold" id="ap-badge">Notre histoire</span>
+        <span class="eyebrow" id="ap-badge">Notre histoire</span>
         <h1 id="ap-titre">Née d'un geste de quartier, devenue un service accessible à tous</h1>
         <p class="lede" id="ap-texte">Cuisine Caritative a démarré en 2020 comme un petit service artisanal : préparer des repas et distribuer des vivres à Cotonou, à la demande, par téléphone. Aujourd'hui, ce même geste se programme en ligne, où que vous soyez.</p>
       </div>
-      <div class="hero-visual" data-slot="hero-a-propos" style="background:url('assets/img/generative/tile-3.svg') center/cover;">
-        <img src="assets/img/logo-icone.png" alt="" style="width:38%;">
-      </div>
+      <div class="hero-visual" data-slot="hero-a-propos" style="background:url('assets/img/photos/tomates.webp') center/cover;"></div>
     </div>
   </div>
 </section>
@@ -65,8 +64,8 @@
     <div class="grid-2">
       <div class="timeline" id="ap-timeline">
         <div class="timeline-item"><b>2020</b><p>Premiers paniers repas distribués dans le quartier d'Akpakpa, sur demande directe de familles et de proches endeuillés.</p></div>
-        <div class="timeline-item"><b>2021 – 2022</b><p>Le bouche-à-oreille et WhatsApp deviennent le principal canal de commande ; la demande dépasse la capacité de coordination manuelle.</p></div>
-        <div class="timeline-item"><b>2023 – 2025</b><p>Structuration de l’entreprise, mise en place d'un suivi photo systématique et premiers partenariats avec des écoles et leaders de quartier.</p></div>
+        <div class="timeline-item"><b>2021 à 2022</b><p>Le bouche-à-oreille et WhatsApp deviennent le principal canal de commande ; la demande dépasse la capacité de coordination manuelle.</p></div>
+        <div class="timeline-item"><b>2023 à 2025</b><p>Structuration de l’entreprise, mise en place d'un suivi photo systématique et premiers partenariats avec des écoles et leaders de quartier.</p></div>
         <div class="timeline-item"><b>2026</b><p>Lancement de la plateforme en ligne : commande en quelques étapes, échange sur WhatsApp, numéro de suivi et fonctionnalité « 1h de mon salaire ».</p></div>
       </div>
       <div id="ap-mission">
@@ -78,13 +77,13 @@
   </div>
 </section>
 
-<section class="bg-blue-pale">
+<section class="bg-pale">
   <div class="container">
     <div class="section-head center">
       <h2 id="ap-engagements-titre">Comment nous protégeons la confiance qui nous est accordée</h2>
     </div>
     <div class="pkg-grid" id="ap-engagements">
-      <div class="badge-dignite"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4z"/></svg><div><h3 style="margin-bottom:6px;">Transparence financière</h3><p>Vous savez ce que votre don finance, et vous recevez la preuve de sa réalisation.</p></div></div>
+      <div class="badge-dignite"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4z"/></svg><div><h3 style="margin-bottom:6px;">Transparence financière</h3><p>Vous savez ce que votre aumône finance, et vous recevez la preuve de sa réalisation.</p></div></div>
       <div class="badge-dignite"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.5 8.1 2.3 4 6.2 4c2 0 3.6 1.1 4.4 2.6C11.4 5.1 13 4 15 4c3.9 0 5.7 4.1 4.2 7.7C19.5 16.4 12 21 12 21z"/></svg><div><h3 style="margin-bottom:6px;">Dignité des bénéficiaires</h3><p>Aucune image misérabiliste ; visages floutés sans autorisation explicite.</p></div></div>
       <div class="badge-dignite"><svg viewBox="0 0 24 24"><path d="M12 5c-5.5 0-9.5 4.5-11 7 1.5 2.5 5.5 7 11 7s9.5-4.5 11-7c-1.5-2.5-5.5-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><div><h3 style="margin-bottom:6px;">Vérification humaine</h3><p>Familles identifiées via des leaders de quartier, écoles et ONG locales.</p></div></div>
     </div>
@@ -96,14 +95,14 @@
     <div class="grid-2">
       <div id="ap-equipe">
         <h2>Une petite équipe de terrain, présente depuis le premier jour</h2>
-        <p>Fondée par une équipe basée à Cotonou, Cuisine Caritative reste avant tout une entreprise de terrain : ce sont les mêmes personnes qui cuisinent, distribuent et prennent les photos de vos dons.</p>
+        <p>Fondée par une équipe basée à Cotonou, Cuisine Caritative reste avant tout une entreprise de terrain : ce sont les mêmes personnes qui cuisinent, distribuent et prennent les photos de vos aumônes.</p>
         <a href="contact.html" class="btn btn-outline">Nous écrire</a>
       </div>
       <div class="pot-card" id="ap-signalement">
         <span class="eyebrow">Signaler une famille</span>
         <h3>Vous connaissez une famille dans le besoin ?</h3>
-        <p>Le site n'est pas qu'une boutique de dons : c'est aussi un outil communautaire. Signalez-nous une situation dans votre quartier, en toute confidentialité.</p>
-        <a href="contact.html" class="btn btn-blue btn-block">Faire un signalement</a>
+        <p>Le site n'est pas qu'une boutique d'aumônes : c'est aussi un outil communautaire. Signalez-nous une situation dans votre quartier, en toute confidentialité.</p>
+        <a href="contact.html" class="btn btn-bleu btn-block">Faire un signalement</a>
       </div>
     </div>
   </div>
@@ -113,20 +112,20 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <img src="assets/img/logo-horizontal.png" alt="Cuisine Caritative" style="height:36px;margin-bottom:16px;">
-          <p id="footer-description">Depuis 2020, Cuisine Caritative prépare et distribue des repas et des vivres à Cotonou. Nous transformons ce service de terrain en un geste de don simple, sécurisé et suivi, accessible à toute personne où qu'elle soit.</p>
+          <img src="assets/img/logo-horizontal-blanc.png" alt="Cuisine Caritative" style="height:36px;margin-bottom:16px;">
+          <p id="footer-description">Depuis 2020, Cuisine Caritative prépare et distribue des repas et des vivres à Cotonou. Nous transformons ce service de terrain en un geste d'aumône simple, sécurisé et suivi, accessible à toute personne où qu'elle soit.</p>
           <div class="social-row" id="footer-social" style="margin-top:20px;">
             <a href="https://wa.me/22995047907" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.3.6-1.1.1-.2 0-.3 0-.5l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z"/></svg></a>
           </div>
         </div>
-        <div>
+        <div class="pied-nav">
           <h4>Navigation</h4>
-          <a href="packages.html">Nos packages</a>
-          <a href="commande.html">Faire un don</a>
-          <a href="don-horaire.html">1h de mon salaire</a>
+          <a href="packages.html">Nos formules</a>
+          <a href="commande.html">Faire une aumône</a>
+          <a href="heure-de-salaire.html">1h de mon salaire</a>
           <a href="galerie.html">Nos actions</a>
-          <a href="suivi.html">Suivre mon don</a>
-          <a href="compte/index.html">Mon espace donateur</a>
+          <a href="suivi.html">Suivre ma commande</a>
+          <a href="compte/index.html">Mon espace</a>
         </div>
         <div>
           <h4>Organisation</h4>
@@ -147,15 +146,17 @@
       </div>
       <div class="footer-bottom">
         <span id="footer-copyright">© 2026 Cuisine Caritative. Tous droits réservés.</span>
+        <a href="mentions-legales.html#credits-photos">Photos d'illustration : crédits</a>
         <span id="footer-signature">Fait avec soin à Cotonou 🇧🇯</span>
       </div>
     </div>
   </footer>
 
-<script src="assets/js/store.js?v=20261231c"></script>
-<script src="assets/js/serveur.js?v=20261231c"></script>
-<script src="assets/js/media.js?v=20261231c"></script>
-<script src="assets/js/main.js?v=20261231c"></script>
-<script src="assets/js/site.js?v=20261231c"></script>
+<script src="assets/js/store.js?v=20261231i"></script>
+<script src="assets/js/serveur.js?v=20261231i"></script>
+<script src="assets/js/media.js?v=20261231i"></script>
+<script src="assets/js/mesure.js?v=20261231i"></script>
+<script src="assets/js/main.js?v=20261231i"></script>
+<script src="assets/js/site.js?v=20261231i"></script>
 </body>
 </html>

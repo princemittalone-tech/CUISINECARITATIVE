@@ -1,5 +1,5 @@
 /* ============================================================
-   CUISINE CARITATIVE — Admin : gestion du contenu du site
+   CUISINE CARITATIVE, espace gérant : gestion du contenu du site
    Nos actions (galerie), images du site, statistiques, À propos /
    contacts / réseaux / pied de page, articles du blog.
    Dépend de : store.js, media.js, admin.js
@@ -139,7 +139,7 @@ async function adminSaveAction(){
   }
 
   const label = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Enregistrement…';
+  btn.disabled = true; btn.textContent = 'Enregistrement en cours';
   const created = [], toRemove = [];
   try{
     const rec = existing ? { ...existing } : { id: adminUid('ac'), tone: 1 + Math.floor(Math.random() * 6), mediaId:'', thumbId:'', videoUrl:'' };
@@ -177,7 +177,7 @@ async function adminSaveAction(){
     adminToast(e.message || "Erreur lors de l'enregistrement.");
   }finally{
     btn.disabled = false;
-    if(btn.textContent === 'Enregistrement…') btn.textContent = label;
+    if(btn.textContent === 'Enregistrement en cours') btn.textContent = label;
   }
 }
 
@@ -200,10 +200,10 @@ function adminRenderActionList(){
       </div>
       <div class="media-card-body">
         <b>${adminEsc(a.titre)}</b>
-        <span class="hint">${adminEsc([a.lieu, a.periode].filter(Boolean).join(' · ') || '—')}</span>
+        <span class="hint">${adminEsc([a.lieu, a.periode].filter(Boolean).join(' · ') || '')}</span>
         <span class="status-pill ${a.type === 'video' ? 'status-preparation' : 'status-confirmee'}">${a.type === 'video' ? 'Vidéo' : 'Photo'}${a.annee ? ' · ' + adminEsc(a.annee) : ''}${(a.mediaId || a.videoUrl) ? '' : ' · illustration'}</span>
         <div class="media-card-actions">
-          <button type="button" class="btn btn-sm btn-blue" onclick="adminEditAction('${a.id}')">Modifier</button>
+          <button type="button" class="btn btn-sm btn-bleu" onclick="adminEditAction('${a.id}')">Modifier</button>
           <button type="button" class="btn btn-sm btn-outline" onclick="adminDeleteAction('${a.id}')">Supprimer</button>
         </div>
       </div>
@@ -212,7 +212,7 @@ function adminRenderActionList(){
 }
 
 /* ============================================================
-   IMAGES DU SITE (emplacements des images synthétiques)
+   IMAGES DU SITE (emplacements des photos d'illustration)
    ============================================================ */
 function adminInitImages(){
   const custom = ccStore.getSiteImages();
@@ -223,14 +223,14 @@ function adminInitImages(){
       <div class="slot-preview" id="prev-${s.id}" style="background:url('../${s.defaut}') center/cover;"></div>
       <div class="slot-body">
         <h3>${adminEsc(s.label)}</h3>
-        <p class="hint">Page : <a href="../${s.page}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:600;">${adminEsc(s.page)}</a> ·
-          <span id="state-${s.id}">${c ? 'Image personnalisée' : 'Image synthétique d\'origine'}</span></p>
+        <p class="hint">Page : <a href="../${s.page}" target="_blank" rel="noopener" style="color:var(--bleu-nuit);font-weight:600;">${adminEsc(s.page)}</a> ·
+          <span id="state-${s.id}">${c ? 'Image personnalisée' : 'Photo d\'illustration'}</span></p>
         <div class="field" style="margin-bottom:12px;">
           <label for="alt-${s.id}">Texte alternatif (pour les lecteurs d'écran)</label>
           <input type="text" id="alt-${s.id}" value="${adminEsc((c && c.alt) || '')}" placeholder="Décrivez l'image en quelques mots">
         </div>
         <div class="slot-actions">
-          <label class="btn btn-sm btn-blue" for="file-${s.id}">Choisir une image</label>
+          <label class="btn btn-sm btn-bleu" for="file-${s.id}">Choisir une image</label>
           <input type="file" id="file-${s.id}" accept="image/*" hidden>
           <button type="button" class="btn btn-sm btn-outline" id="reset-${s.id}" ${c ? '' : 'disabled'}>Rétablir l'image d'origine</button>
         </div>
@@ -264,7 +264,7 @@ async function adminSetSlotImage(slotId, file){
     await ccMedia.paint($id('prev-' + slotId), r.id);
     $id('state-' + slotId).textContent = 'Image personnalisée';
     $id('reset-' + slotId).disabled = false;
-    adminToast('Image mise à jour — visible sur le site en moins d\'une minute.');
+    adminToast('Image mise à jour, visible sur le site en moins d\'une minute.');
   }catch(e){
     adminToast(e.message || "Impossible d'enregistrer l'image.");
   }
@@ -276,7 +276,7 @@ async function adminResetSlot(slotId){
   if(old && old.mediaId){ try{ await ccMedia.remove(old.mediaId); }catch(e){} }
   ccStore.setSiteImage(slotId, null);
   $id('prev-' + slotId).style.background = `url('../${slot.defaut}') center/cover`;
-  $id('state-' + slotId).textContent = "Image synthétique d'origine";
+  $id('state-' + slotId).textContent = "Photo d'illustration";
   $id('alt-' + slotId).value = '';
   $id('reset-' + slotId).disabled = true;
   adminToast("Image d'origine rétablie.");
@@ -317,7 +317,7 @@ function adminSaveStats(){
     galerie: cleanNum(adminStEditors.galerie.get()),
     transparence: { titre: $id('st-tr-titre').value.trim() || 'Rapport', periode: $id('st-tr-periode').value.trim(), lignes },
   });
-  adminToast(ok === false ? 'Enregistrement impossible (stockage plein).' : 'Statistiques enregistrées — visibles sur le site en moins d\'une minute.');
+  adminToast(ok === false ? 'Enregistrement impossible (stockage plein).' : 'Statistiques enregistrées, visibles sur le site en moins d\'une minute.');
 }
 
 /* ============================================================
@@ -353,7 +353,7 @@ function adminInitContenu(){
   adminCtEditors.contacts = adminRowEditor('ct-rows', c.contacts || [], [
     { key:'libelle', label:'Intitulé', type:'text', basis:150 },
     { key:'valeur', label:'Valeur affichée', type:'text', flex:2, basis:190 },
-    { key:'lien', label:'Lien (tel:…, mailto:…, https://…)', type:'text', flex:2, basis:200 },
+    { key:'lien', label:'Lien (tel:, mailto: ou https:)', type:'text', flex:2, basis:200 },
     { key:'description', label:'Petit texte (facultatif)', type:'text', flex:2, basis:200 },
     { key:'affichage', label:'Où afficher', type:'select', basis:170, options:[['tous', 'Pied de page + page Contact'], ['pied', 'Pied de page seulement'], ['contact', 'Page Contact seulement']] },
   ], () => ({ id:adminUid('ct'), libelle:'', valeur:'', lien:'', description:'', affichage:'tous' }), 'Ajouter un contact');
@@ -361,7 +361,7 @@ function adminInitContenu(){
   adminCtEditors.reseaux = adminRowEditor('rs-rows', c.reseaux || [], [
     { key:'nom', label:'Nom', type:'text', basis:140 },
     { key:'icone', label:'Icône', type:'select', options:ADMIN_SOCIAL_OPTIONS, basis:140 },
-    { key:'url', label:'Adresse du profil (https://…)', type:'text', flex:3, basis:260 },
+    { key:'url', label:'Adresse du profil (commence par https:)', type:'text', flex:3, basis:260 },
   ], () => ({ id:adminUid('rs'), nom:'', icone:'lien', url:'https://' }), 'Ajouter un réseau');
 
   const ft = c.footer || {};
@@ -387,7 +387,7 @@ function adminSaveContenu(){
     },
   };
   const ok = ccStore.saveContenu(contenu);
-  adminToast(ok === false ? 'Enregistrement impossible (stockage plein).' : 'Contenu enregistré — visible sur le site en moins d\'une minute.');
+  adminToast(ok === false ? 'Enregistrement impossible (stockage plein).' : 'Contenu enregistré, visible sur le site en moins d\'une minute.');
 }
 
 /* ============================================================
@@ -446,10 +446,10 @@ async function adminSaveArticle(){
   let extrait = $id('ar-extrait').value.trim();
   if(!titre){ adminToast("Donnez un titre à l'article."); return; }
   if(!contenu && !extrait){ adminToast("Écrivez le contenu de l'article."); return; }
-  if(!extrait) extrait = contenu.replace(/\s+/g, ' ').slice(0, 170) + (contenu.length > 170 ? '…' : '');
+  if(!extrait) extrait = contenu.replace(/\s+/g, ' ').slice(0, 170);
 
   const label = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Enregistrement…';
+  btn.disabled = true; btn.textContent = 'Enregistrement en cours';
   let created = '', toRemove = '';
   try{
     const rec = existing ? { ...existing } : { id: adminUid('ar'), tone: 1 + Math.floor(Math.random() * 6), mediaId:'' };
@@ -478,7 +478,7 @@ async function adminSaveArticle(){
     adminToast(e.message || "Erreur lors de l'enregistrement.");
   }finally{
     btn.disabled = false;
-    if(btn.textContent === 'Enregistrement…') btn.textContent = label;
+    if(btn.textContent === 'Enregistrement en cours') btn.textContent = label;
   }
 }
 
@@ -512,7 +512,7 @@ function adminRenderArticleList(){
         <span class="hint">${fmt(a.date)}${a.auteur ? ' · ' + adminEsc(a.auteur) : ''}</span>
         <span class="status-pill ${a.publie ? 'status-realisee' : 'status-recue'}">${a.publie ? 'Publié' : 'Brouillon'}</span>
         <div class="media-card-actions">
-          <button type="button" class="btn btn-sm btn-blue" onclick="adminEditArticle('${a.id}')">Modifier</button>
+          <button type="button" class="btn btn-sm btn-bleu" onclick="adminEditArticle('${a.id}')">Modifier</button>
           <button type="button" class="btn btn-sm btn-outline" onclick="adminToggleArticle('${a.id}')">${a.publie ? 'Dépublier' : 'Publier'}</button>
           <a class="btn btn-sm btn-outline" href="../article.html?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Voir</a>
           <button type="button" class="btn btn-sm btn-outline" onclick="adminDeleteArticle('${a.id}')">Supprimer</button>

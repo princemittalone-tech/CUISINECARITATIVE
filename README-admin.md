@@ -30,3 +30,23 @@ Le donateur crée son espace avec un email ou un téléphone et un mot de passe.
 appareil s'y ajoutent grâce à une clé secrète. Un don n'est jamais rattaché sur la seule foi d'un
 email, car n'importe qui pourrait alors lire les dons d'un autre. Il voit ses dons, leur statut,
 ses reçus et ses photos. Mot de passe oublié : le gérant en crée un nouveau dans Paramètres.
+
+## Paiement et suivi des commandes
+
+- Le client règle 100% à l'avance par MTN Mobile Money ou Moov Money, plus 5% de frais de retrait. Codes, numéros et taux se changent dans `/admin`, « Paramètres ».
+- « Confirmer l'envoi via WhatsApp » est une déclaration du client, pas une preuve. La commande passe à « Paiement à vérifier » : contrôlez la réception sur votre téléphone, puis appuyez sur « Paiement reçu, confirmer ».
+- Le message WhatsApp contient le lien `/suivi#<clé>.<numéro>`. La clé secrète est obligatoire : le numéro de suivi seul n'ouvre rien.
+- Après l'envoi WhatsApp, le client arrive dans son espace, ou sur la page de connexion avec sa commande rappelée.
+- Vocabulaire : on écrit « aumône » partout sur le site, jamais « don ». Les noms internes (tables, actions, identifiants) gardent `don`.
+
+## Messages WhatsApp au client
+
+- À chaque changement de statut, le client reçoit son numéro de suivi, le statut et le lien de sa commande (statut, preuves, espace).
+- Sans configuration, le message s'ouvre déjà écrit : le gérant appuie sur « Envoyer sur WhatsApp ».
+- Envoi automatique : compte WhatsApp Business relié à Meta, modèle utilitaire approuvé `statut_commande` en français (texte dans Paramètres), puis `WHATSAPP_TOKEN` et `WHATSAPP_PHONE_ID` dans Vercel. Ne jamais les écrire dans ce dépôt, qui est public.
+
+## Visiteurs
+
+- `assets/js/mesure.js` compte les pages, les boutons, les étapes de commande et les erreurs. Ni cookie, ni adresse IP, ni nom, ni numéro. Le gérant et les navigateurs qui refusent le suivi ne sont pas comptés.
+- Pour nommer un bouton dans les données : `data-mesure="Nom clair"`.
+- « Copier le rapport » donne un texte à coller à l'agent Product Manager.
