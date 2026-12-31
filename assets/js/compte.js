@@ -5,6 +5,9 @@
 const compteEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const compteDate = (iso) => iso ? iso.split('-').reverse().join('/') : '';
 
+// Commande dont le client vient de confirmer l'envoi sur WhatsApp
+function compteEnvoi(){ try{ return JSON.parse(sessionStorage.getItem('cc_envoi')); }catch(e){ return null; } }
+
 /* ---------- Connexion et création ---------- */
 function compteInitAcces(){
   ccMotsDePasse();
@@ -31,6 +34,7 @@ function compteInitAcces(){
       // Les aumônes faites sur cet appareil sont ajoutés à l'espace grâce à leur clé secrète
       await ccServeur.appel('POST', action, { ...lire(), cles: ccServeur.mesDons() });
       ccServeur.oublierDons();
+      try{ localStorage.setItem('cc_compte', lire().contact); }catch(e){}
       location.href = '/compte/tableau-de-bord.html';
     }catch(err){ erreur.textContent = err.message; erreur.style.display = 'block'; bouton.disabled = false; }
   });
@@ -43,10 +47,19 @@ function compteInitAcces(){
   try{ connu = JSON.parse(localStorage.getItem('cc_moi')) || {}; }catch(e){}
   if(connu.nom) document.getElementById('re-nom').value = connu.nom;
   if(connu.contact) ['re-contact', 'li-contact'].forEach(id => { document.getElementById(id).value = connu.contact; });
+  // Déjà venu sur cet appareil : connexion. Sinon, création.
+  let habitue = '';
+  try{ habitue = localStorage.getItem('cc_compte') || ''; }catch(e){}
+  if(habitue) document.getElementById('li-contact').value = habitue;
+  const envoi = compteEnvoi();
+  if(envoi){
+    const box = document.getElementById('envoi-fait');
+    box.innerHTML = `<p><b>Commande ${compteEsc(envoi.ref)} enregistrée.</b></p><p>${habitue ? 'Connectez-vous' : 'Créez votre espace ou connectez-vous'} pour la suivre et recevoir vos preuves.</p>${envoi.cle ? `<p><a class="lien" href="/suivi#${encodeURIComponent(envoi.cle)}.${encodeURIComponent(envoi.ref)}">Voir ma commande sans compte</a></p>` : ''}`;
+    box.hidden = false;
+  }
   if(ccServeur.mesDons().length){
-    montrer('register');
-    const info = document.getElementById('dons-en-attente');
-    info.hidden = false;
+    montrer(habitue ? 'login' : 'register');
+    document.getElementById('dons-en-attente').hidden = !!envoi;
   }
   ccServeur.moi().then(m => { if(m) location.href = '/compte/tableau-de-bord.html'; });
 }
@@ -94,6 +107,12 @@ async function compteOuvrir(){
   document.getElementById('client-prenom').textContent = (compteDonnees.nom || '').trim().split(/\s+/)[0];
   document.getElementById('client-initiale').textContent = (compteDonnees.nom || '').trim().charAt(0).toUpperCase();
   document.getElementById('client-email').textContent = compteDonnees.contact;
+  const envoi = compteEnvoi(), vient = envoi && compteDonnees.dons.find(d => d.ref === envoi.ref);
+  if(vient){
+    sessionStorage.removeItem('cc_envoi');
+    const dit = vient.paiementDeclare || compteConfirme(vient);
+    document.querySelector('.espace-colonnes').insertAdjacentHTML('beforebegin', `<div class="envoi-fait" role="status"><p><b>Commande ${compteEsc(vient.ref)} enregistrée.</b> ${dit ? 'Nous vérifions votre paiement, puis nous vous écrivons sur WhatsApp à chaque étape.' : "Votre envoi n'a pas pu être noté."}</p><p><a class="lien" href="${compteLien(vient)}">${dit ? 'Message pas encore parti ? Le renvoyer' : 'Confirmer à nouveau'}</a></p></div>`);
+  }
   compteAfficherDons();
   compteAfficherSuivi();
   compteInitAvis();
@@ -106,7 +125,7 @@ async function compteOuvrir(){
   document.getElementById('delete-link').addEventListener('click', async (e) => {
     e.preventDefault();
     if(!confirm('Supprimer votre espace et vos avis ? Vos aumônes restent dans la comptabilité de Cuisine Caritative.')) return;
-    try{ await ccServeur.appel('POST', 'supprimer-compte', {}); location.href = '/'; }catch(err){ alert(err.message); }
+    try{ await ccServeur.appel('POST', 'supprimer-compte', {}); localStorage.removeItem('cc_compte'); location.href = '/'; }catch(err){ alert(err.message); }
   });
 }
 

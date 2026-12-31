@@ -542,10 +542,16 @@ async function submitOrder(e){
 
 // Ouvre WhatsApp avec un message déjà rédigé pour l'équipe
 const CC_WHATSAPP = 'https://wa.me/22995047907';
-function ccOpenWhatsApp(lines){
+function ccOpenWhatsApp(lines, apart){
   const choisi = ccStore.getSettings().whatsapp_paiement;
   const lien = /^https:\/\/wa\.me\/\d{8,15}$/.test(choisi || '') ? choisi : CC_WHATSAPP;
-  window.location.href = `${lien}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
+  const url = `${lien}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
+  if(!apart){ window.location.href = url; return true; }
+  // À part : le site reste ouvert derrière WhatsApp. Renvoie false si le navigateur refuse le nouvel onglet.
+  const onglet = window.open(url, '_blank');
+  if(onglet) try{ onglet.opener = null; }catch(e){}
+  if(!onglet) window.location.href = url;
+  return !!onglet;
 }
 
 // Envoie par WhatsApp le contenu d'un formulaire (libellé + valeur de chaque champ).

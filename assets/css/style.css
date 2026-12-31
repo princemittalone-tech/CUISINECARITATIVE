@@ -255,7 +255,6 @@ section{ padding:80px 0; }
 .hero-accueil .hero-grid{ display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:48px; }
 .hero-accueil h1{ font-size:clamp(3rem, 6.1vw, 5.2rem); line-height:.98; margin-bottom:.35em; }
 .hero-accueil h1 span{ display:block; }
-.mot-photo{ display:none; }
 .mot-olive{ color:#E9E55A; }
 .hero-plats{ position:relative; }
 .hero-accueil .hero-visual{ max-width:none; width:100%; }
@@ -273,9 +272,6 @@ section{ padding:80px 0; }
 .hero-stat b{ display:block; font-family:var(--font-display); font-size:2.6rem; line-height:1; color:var(--bleu-nuit); font-variant-numeric:tabular-nums; }
 .hero-stat span{ color:var(--ink-soft); }
 @media (max-width:860px){
-  .hero-accueil{ padding:28px 0 48px; background-position:right -420px top -300px; }
-  .hero-accueil .hero-grid{ grid-template-columns:minmax(0,1fr); gap:36px; }
-  .hero-plats{ width:min(100%,360px); margin:0 auto; }
 }
 @media (max-width:420px){ .budget-form .btn{ padding:12px 16px; } .budget-form input{ padding-left:14px; } }
 
@@ -946,13 +942,17 @@ button.lien{ border:0; background:none; padding:6px 0; font-size:1rem; }
 /* Connexion : sur téléphone, le formulaire arrive tout de suite */
 @media (max-width:860px){ .acces-photo{ display:none !important; } .acces{ min-height:0 !important; } .acces-form{ padding:28px 20px 40px !important; } }
 
-/* ---------- Accueil sur téléphone : photos de plats dans le titre ---------- */
+/* ---------- Accueil sur téléphone : une photo en arrière-plan, le texte dessus ---------- */
 @media (max-width:860px){
-  .hero-plats{ display:none; }
-  .hero-accueil h1{ font-size:clamp(2.9rem, 13.6vw, 5.6rem); line-height:1.06; text-wrap:wrap; }
-  .hero-accueil h1 span{ display:inline; }
-  .mot-photo{ display:inline-block; width:1.75em; height:.78em; border-radius:var(--radius-pill); border:3px solid #fff; background-size:cover; background-position:center; vertical-align:-.07em; }
-  .mot-photo.rond{ width:.78em; }
+  .hero-accueil{ background:var(--bleu-nuit); padding:clamp(96px, 27vw, 220px) 0 36px; }
+  .hero-accueil .hero-grid{ display:block; }
+  .hero-accueil .hero-copy{ position:relative; z-index:1; }
+  .hero-plats, .hero-accueil .hero-visual{ position:absolute; inset:0; width:auto; height:auto; max-width:none; aspect-ratio:auto; margin:0; border:0; border-radius:0; }
+  .hero-accueil .hero-visual{ top:-26%; background-position:42% 50% !important; } /* le plat remonte sous l'en-tête */
+  .hero-plats::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,38,55,.05) 0, rgba(10,38,55,.6) 24%, rgba(10,38,55,.74) 55%, rgba(10,38,55,.86) 100%); }
+  .hero-plats .plat-petit{ display:none; }
+  .hero-accueil h1{ font-size:clamp(2.6rem, 12vw, 5.2rem); line-height:1.02; }
+  .hero-accueil .hero-stats{ margin-top:26px; }
 }
 #reprise{ background:var(--olive-pale); }
 .reprise{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; padding-top:14px; padding-bottom:14px; }
@@ -1035,3 +1035,8 @@ button.lien{ border:0; background:none; padding:6px 0; font-size:1rem; }
 .liste-num li{ margin-bottom:10px; }
 .liste-num q{ quotes:none; display:block; background:var(--fond); border-radius:var(--radius-sm); padding:10px 14px; margin-top:6px; }
 @media (max-width:1000px){ .vi-grille{ grid-template-columns:minmax(0,1fr); } }
+
+/* Retour dans l'espace après l'envoi WhatsApp */
+.envoi-fait{ background:var(--olive-pale); border-radius:var(--radius-md); padding:16px 18px; margin-bottom:22px; color:var(--ink); }
+.envoi-fait p{ margin:0; color:var(--ink); }
+.envoi-fait p + p{ margin-top:8px; }

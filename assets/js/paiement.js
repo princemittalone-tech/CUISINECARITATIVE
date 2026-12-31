@@ -49,8 +49,20 @@ async function ppCopier(bouton, texte){
   bouton.textContent = 'Copié'; setTimeout(() => { bouton.textContent = avant; }, 1800);
 }
 
+// Après l'envoi WhatsApp, le client arrive dans son espace, ou sur la page de connexion s'il n'est pas connecté
+function ccRetourEspace(){
+  let envoi = null;
+  try{ envoi = JSON.parse(sessionStorage.getItem('cc_envoi')); }catch(e){}
+  if(!envoi || !envoi.aller) return;
+  sessionStorage.setItem('cc_envoi', JSON.stringify({ ...envoi, aller: false }));
+  location.href = '/compte/index.html';
+}
+// WhatsApp ouvert dans le même onglet : on y va dès que le client revient sur le site
+window.addEventListener('pageshow', ccRetourEspace);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') ccRetourEspace(); });
+
 /* Panneau de paiement, utilisé par la commande, « 1h de mon salaire » et la page de suivi */
-function ccPaiement(box, c, apres){
+function ccPaiement(box, c){
   const moyens = ccStore.getPaiement(), k = ppCalcul(c, moyens);
   let choisi = null;
   box.innerHTML = `
@@ -86,12 +98,16 @@ function ccPaiement(box, c, apres){
   }));
   confirmer.addEventListener('click', async () => {
     confirmer.disabled = true;
-    // Si le serveur ne répond pas, le message WhatsApp part quand même
-    const maj = await ccServeur.appel('POST', 'paiement', { ref: c.ref, cle: c.cle, moyen: choisi }).catch(() => null);
-    confirmer.disabled = false;
     ccMesure.etape('6 Envoi confirmé');
-    if(apres && maj) apres({ ...c, ...maj });
-    ccOpenWhatsApp(ppMessage(c, moyens, choisi));
+    if(c.cle) ccServeur.garderDon(c.ref, c.cle);
+    try{ sessionStorage.setItem('cc_envoi', JSON.stringify({ ref: c.ref, cle: c.cle, aller: true })); }catch(e){}
+    // La déclaration part d'abord, WhatsApp s'ouvre dans le même geste (sinon le téléphone le bloque)
+    const declarer = () => ccServeur.appel('POST', 'paiement', { ref: c.ref, cle: c.cle, moyen: choisi });
+    const envoi = declarer().catch(() => null);
+    const apart = ccOpenWhatsApp(ppMessage(c, moyens, choisi), true);
+    if(!await envoi) await declarer().catch(() => null);
+    confirmer.disabled = false;
+    if(apart) ccRetourEspace();
   });
   box.querySelector('[data-aide]').addEventListener('click', (e) => {
     e.preventDefault();
@@ -192,12 +208,12 @@ function ppAfficherCommande(c){
   zone.querySelector('[data-espace]').addEventListener('click', () => { if(c.cle) ccServeur.garderDon(c.ref, c.cle); location.href = 'compte/index.html'; });
   ppAfficherPreuves(zone.querySelector('.preuves'), c);
   const cote = document.getElementById('suivi-paiement');
-  if(aPayer) ccPaiement(cote, c, ppAfficherCommande);
+  if(aPayer) ccPaiement(cote, c);
   else if(rang === 0){
     cote.innerHTML = `<h2 class="pay-titre">Paiement à vérifier</h2><p>Vous avez déclaré un envoi de <b>${ccFormatFcfa(c.total)}</b> par ${ppEsc(nomMoyen)}. Notre équipe vérifie la réception, puis confirme votre commande.</p>
       <button type="button" class="btn btn-accent btn-block" data-renvoyer>Renvoyer la confirmation sur WhatsApp</button><button type="button" class="btn btn-outline btn-block" data-refaire>Je n'ai pas encore payé</button>`;
     cote.querySelector('[data-renvoyer]').addEventListener('click', () => ccOpenWhatsApp(ppMessage(c, ccStore.getPaiement(), c.moyen)));
-    cote.querySelector('[data-refaire]').addEventListener('click', () => ccPaiement(cote, c, ppAfficherCommande));
+    cote.querySelector('[data-refaire]').addEventListener('click', () => ccPaiement(cote, c));
   } else {
     cote.innerHTML = `<h2 class="pay-titre">Paiement vérifié</h2><p>${rang === etapes.length - 1 && c.type !== 'heure' ? 'Votre aumône est réalisée. Merci pour votre générosité.' : 'Merci. Nous vous écrivons sur WhatsApp à chaque étape.'}</p>`;
   }
