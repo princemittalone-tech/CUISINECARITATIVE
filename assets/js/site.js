@@ -45,7 +45,7 @@ function ccRendreSite(){
   /* ---------- Statistiques ---------- */
   function statTiles(list, tag, cls){
     return (list || []).map(s =>
-      `<div class="${cls}"><b data-count="${num(s.valeur)}" data-suffix="${esc(s.suffixe)}">0</b><span>${esc(s.libelle)}</span></div>`).join('');
+      `<div class="${cls}"><b data-count="${num(s.valeur)}" data-suffix="${esc(s.suffixe)}">${num(s.valeur).toLocaleString('fr-FR')}${esc(s.suffixe)}</b><span>${esc(s.libelle)}</span></div>`).join('');
   }
   if($('stats-accueil') && stats.accueil) $('stats-accueil').innerHTML = statTiles(stats.accueil, 'b', 'hero-stat');
   if($('stats-galerie') && stats.galerie) $('stats-galerie').innerHTML = statTiles(stats.galerie, 'b', 'impact-tile');
