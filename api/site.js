@@ -33,6 +33,7 @@ function base(){
       CREATE TABLE IF NOT EXISTS ${T}_essais (qui text NOT NULL, quand timestamptz NOT NULL DEFAULT now());
       CREATE INDEX IF NOT EXISTS ${T}_essais_i ON ${T}_essais (qui, quand);
       CREATE INDEX IF NOT EXISTS ${T}_dons_compte ON ${T}_dons (compte);
+      ALTER TABLE ${T}_comptes ADD COLUMN IF NOT EXISTS consentement timestamptz;
     `).catch(e => { pret = null; throw e; });
   }
   return pret;
@@ -99,7 +100,7 @@ function contactNorme(v){
   if(/^\d{8,15}$/.test(d)) return d;
   throw new Refus(400, 'Indiquez un email ou un numéro de téléphone valide.');
 }
-function mdpOk(p){ p = String(p || ''); if(p.length < 8 || p.length > 200) throw new Refus(400, 'Choisissez un mot de passe de 8 caractères au moins.'); return p; }
+function mdpOk(p){ p = String(p || ''); if(p.length < 8 || p.length > 200 || !/\p{L}/u.test(p) || !/\d/.test(p)) throw new Refus(400, 'Choisissez un mot de passe de 8 caractères au moins, avec une lettre et un chiffre.'); return p; }
 
 async function lireContenu(){
   const o = {};
@@ -124,6 +125,14 @@ async function rattacher(compte, cles){
   for(const c of cles.slice(0, 50)) await q(`UPDATE ${T}_dons SET compte=$1 WHERE ref=$2 AND cle=$3 AND compte IS NULL`, [compte, txt(c && c.ref, 20), sha(txt(c && c.cle, 80))]);
 }
 
+async function commandeAutorisee(req, b){
+  const [d] = await q(`SELECT * FROM ${T}_dons WHERE ref=$1`, [txt(b.ref, 20).toUpperCase()]);
+  const moi = lireJeton(req, 'donateur');
+  const permis = d && ((b.cle && egal(sha(txt(b.cle, 80)), d.cle)) || (moi && String(d.compte) === moi) || lireJeton(req, 'gerant'));
+  if(!permis) throw new Refus(404, "Commande introuvable. Ouvrez le lien reçu avec votre commande.");
+  return d;
+}
+
 /* ---------- Actions ---------- */
 const actions = {
   'GET public': async (req, res) => {
@@ -137,15 +146,18 @@ const actions = {
 
   'POST don': async (req) => {
     await limite(req, 'don', 12, 60);
-    const b = await json(req), contenu = await lireContenu();
-    const nom = txt(b.nom, 80), contact = txt(b.contact, 120);
+    const b = await json(req), contenu = await lireContenu(), compte = lireJeton(req, 'donateur');
+    // Client connecté : son nom et son contact viennent de son espace, on ne les redemande pas
+    const [moi] = compte ? await q(`SELECT nom, contact FROM ${T}_comptes WHERE id=$1`, [compte]) : [];
+    const nom = txt(b.nom, 80) || (moi ? moi.nom : ''), contact = txt(b.contact, 120) || (moi ? moi.contact : ''), pays = txt(b.pays, 60);
     if(!nom || !contact) throw new Refus(400, 'Nom et contact requis.');
+    if(!pays) throw new Refus(400, 'Indiquez le pays depuis lequel vous commandez.');
     let type, data, jour = null, statut;
     if(b.type === 'heure'){
       type = 'heure'; statut = 'Reçu';
       const montant = Math.round(Number(b.montant));
       if(!(montant > 0 && montant < 1e8)) throw new Refus(400, 'Montant invalide.');
-      data = { nom, contact, montant, cagnotteId: txt(b.cagnotteId, 60), cagnotteNom: txt(b.cagnotteNom, 120), recurrent: !!b.recurrent };
+      data = { nom, contact, pays, montant, cagnotteId: txt(b.cagnotteId, 60), cagnotteNom: txt(b.cagnotteNom, 120), recurrent: !!b.recurrent };
     } else {
       type = 'don'; statut = 'Reçue'; jour = txt(b.date, 10);
       if(!/^\d{4}-\d{2}-\d{2}$/.test(jour) || jour < new Date().toISOString().slice(0, 10)) throw new Refus(400, 'Date invalide.');
@@ -153,23 +165,49 @@ const actions = {
       if(((await joursPris())[jour] || 0) >= cap) throw new Refus(409, 'Cette date vient d\'être complétée. Choisissez un autre jour.');
       const formule = (contenu.packages || []).find(p => p.nom === b.package);
       const prix = formule && formule.categorie !== 'surmesure' ? formule.prix : Math.round(Number(b.prix));
-      data = { nom, contact, package: txt(b.package, 120), prix: prix > 0 && prix < 1e9 ? prix : 0, date: jour, occasion: txt(b.occasion, 80), zone: txt(b.zone, 120), message: txt(b.message, 1000), canal: b.canal === 'email' ? 'email' : 'whatsapp', beneficiaires: formule ? Number(formule.beneficiaires) || 0 : Math.max(0, Math.min(1e5, Number(b.beneficiaires) || 0)) };
+      data = { nom, contact, pays, package: txt(b.package, 120), prix: prix > 0 && prix < 1e9 ? prix : 0, date: jour, occasion: txt(b.occasion, 80), message: txt(b.message, 1000), canal: b.canal === 'email' ? 'email' : 'whatsapp', beneficiaires: formule ? Number(formule.beneficiaires) || 0 : Math.max(0, Math.min(1e5, Number(b.beneficiaires) || 0)) };
     }
-    const cle = crypto.randomBytes(18).toString('base64url'), compte = lireJeton(req, 'donateur');
+    // La clé ouvre la page de la commande : elle figure dans le lien envoyé sur WhatsApp
+    const cle = crypto.randomBytes(18).toString('base64url');
+    data.cle = cle;
     for(let i = 0; i < 6; i++){
       const ref = (type === 'heure' ? 'CCH-' : 'CC-') + crypto.randomInt(100000, 1000000);
-      const r = await q(`INSERT INTO ${T}_dons (ref, type, data, statut, jour, cle, compte) VALUES ($1,$2,$3,$4,$5,$6,(SELECT id FROM ${T}_comptes WHERE id=$7)) ON CONFLICT DO NOTHING RETURNING ref`, [ref, type, data, statut, jour, sha(cle), compte]);
-      if(r.length) return { ref, cle, prix: data.prix };
+      const r = await q(`INSERT INTO ${T}_dons (ref, type, data, statut, jour, cle, compte) VALUES ($1,$2,$3,$4,$5,$6,(SELECT id FROM ${T}_comptes WHERE id=$7)) ON CONFLICT DO NOTHING RETURNING *`, [ref, type, data, statut, jour, sha(cle), compte]);
+      if(r.length) return donPublic(r[0]);
     }
     throw new Refus(500, 'Numéro de suivi indisponible, réessayez.');
   },
 
-  /* Espace donateur */
+  // Page d'une commande : il faut sa clé secrète (lien WhatsApp), ou être son propriétaire connecté, ou le gérant
+  'POST commande': async (req) => {
+    await limite(req, 'commande', 60, 15);
+    return donPublic(await commandeAutorisee(req, await json(req)));
+  },
+  // Le client déclare son envoi. Ce n'est pas une preuve : le gérant vérifie avant de confirmer.
+  'POST paiement': async (req) => {
+    await limite(req, 'paiement', 30, 60);
+    const b = await json(req), d = await commandeAutorisee(req, b);
+    if(!['mtn', 'moov'].includes(b.moyen)) throw new Refus(400, 'Choisissez MTN Mobile Money ou Moov Money.');
+    if(!['Reçue', 'Reçu'].includes(d.statut)) return donPublic(d);
+    const reglage = (await lireContenu()).settings || {}, taux = Number((reglage.paiement || {}).frais ?? 5);
+    const montant = Number(d.type === 'heure' ? d.data.montant : d.data.prix) || 0, frais = Math.round(montant * (taux >= 0 && taux <= 30 ? taux : 5) / 100);
+    const plus = { moyen: b.moyen, frais, total: montant + frais, paiementDeclare: new Date().toISOString() };
+    const [r] = await q(`UPDATE ${T}_dons SET data = data || $2::jsonb WHERE ref=$1 RETURNING *`, [d.ref, JSON.stringify(plus)]);
+    return donPublic(r);
+  },
+
+  /* Espace client */
+  'GET moi': async (req) => {
+    const id = lireJeton(req, 'donateur');
+    const [c] = id ? await q(`SELECT nom, contact, (SELECT data->>'pays' FROM ${T}_dons WHERE compte=c.id AND data ? 'pays' ORDER BY cree DESC LIMIT 1) pays FROM ${T}_comptes c WHERE id=$1`, [id]) : [];
+    return c ? { connecte: true, ...c } : { connecte: false };
+  },
   'POST inscription': async (req, res) => {
     await limite(req, 'compte', 10, 60);
     const b = await json(req), nom = txt(b.nom, 80), contact = contactNorme(b.contact), p = mdpOk(b.motdepasse);
     if(!nom) throw new Refus(400, 'Indiquez votre nom.');
-    const r = await q(`INSERT INTO ${T}_comptes (contact, nom, passe) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id`, [contact, nom, await hacher(p)]);
+    if(b.consentement !== true) throw new Refus(400, "Cochez la case sur l'utilisation de vos informations pour créer votre espace.");
+    const r = await q(`INSERT INTO ${T}_comptes (contact, nom, passe, consentement) VALUES ($1,$2,$3,now()) ON CONFLICT DO NOTHING RETURNING id`, [contact, nom, await hacher(p)]);
     if(!r.length) throw new Refus(409, 'Un espace existe déjà avec ce contact. Connectez-vous.');
     await rattacher(r[0].id, b.cles);
     cookie(res, 'donateur', jeton('donateur', r[0].id, 720), 720);
@@ -258,7 +296,7 @@ const actions = {
   'PUT statut': async (req) => {
     gerant(req);
     const b = await json(req), [d] = await q(`SELECT type FROM ${T}_dons WHERE ref=$1`, [txt(b.ref, 20)]);
-    if(!d) throw new Refus(404, 'Don introuvable.');
+    if(!d) throw new Refus(404, 'Aumône introuvable.');
     if(!STATUTS[d.type].includes(b.statut)) throw new Refus(400, 'Statut inconnu.');
     await q(`UPDATE ${T}_dons SET statut=$2 WHERE ref=$1`, [b.ref, b.statut]);
     return { ok: true };
@@ -272,7 +310,7 @@ const actions = {
     gerant(req);
     const provisoire = crypto.randomBytes(8).toString('base64url');
     const r = await q(`UPDATE ${T}_comptes SET passe=$2 WHERE contact=$1 RETURNING nom`, [contactNorme((await json(req)).contact), await hacher(provisoire)]);
-    if(!r.length) throw new Refus(404, 'Aucun espace donateur avec ce contact.');
+    if(!r.length) throw new Refus(404, 'Aucun espace client avec ce contact.');
     return { nom: r[0].nom, provisoire };
   },
 };

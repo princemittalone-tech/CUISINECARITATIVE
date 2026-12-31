@@ -75,7 +75,7 @@ function ccRenderCalendar(containerId, opts){
       </div>
       <div class="cal-weekdays"><span>Lu</span><span>Ma</span><span>Me</span><span>Je</span><span>Ve</span><span>Sa</span><span>Di</span></div>
       <div class="cal-grid">${cells}</div>
-      ${mode === 'client' ? '<div class="cal-legend"><span><i class="cal-dot cal-dot-available"></i> Disponible</span><span><i class="cal-dot cal-dot-unavailable"></i> Complet / fermé</span></div>' : '<p class="hint">Cliquez un jour pour l\'ouvrir ou fermer aux dons, et fixer sa capacité.</p>'}
+      ${mode === 'client' ? '<div class="cal-legend"><span><i class="cal-dot cal-dot-available"></i> Disponible</span><span><i class="cal-dot cal-dot-unavailable"></i> Complet / fermé</span></div>' : '<p class="hint">Cliquez un jour pour l\'ouvrir ou fermer aux aumônes, et fixer sa capacité.</p>'}
     `;
 
     container.querySelectorAll('.cal-nav').forEach(btn => {
@@ -96,7 +96,7 @@ function ccRenderCalendar(containerId, opts){
         } else {
           const current = db.disponibilites[iso] || 0;
           const input = prompt(
-            `Capacité pour le ${iso} (nombre de dons acceptés ce jour-là).\nMettez 0 pour fermer ce jour aux réservations.`,
+            `Capacité pour le ${iso} (nombre d'aumônes acceptées ce jour-là).\nMettez 0 pour fermer ce jour aux réservations.`,
             current || 4
           );
           if(input === null) return;

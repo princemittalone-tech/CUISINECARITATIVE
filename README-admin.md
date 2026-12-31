@@ -30,3 +30,10 @@ Le donateur crée son espace avec un email ou un téléphone et un mot de passe.
 appareil s'y ajoutent grâce à une clé secrète. Un don n'est jamais rattaché sur la seule foi d'un
 email, car n'importe qui pourrait alors lire les dons d'un autre. Il voit ses dons, leur statut,
 ses reçus et ses photos. Mot de passe oublié : le gérant en crée un nouveau dans Paramètres.
+
+## Paiement et suivi des commandes
+
+- Le client règle 100% à l'avance par MTN Mobile Money ou Moov Money, plus 5% de frais de retrait. Codes, numéros et taux se changent dans `/admin`, « Paramètres ».
+- « Confirmer l'envoi via WhatsApp » est une déclaration du client, pas une preuve. La commande passe à « Paiement à vérifier » : contrôlez la réception sur votre téléphone, puis appuyez sur « Paiement reçu, confirmer ».
+- Le message WhatsApp contient le lien `/suivi#<clé>.<numéro>`. La clé secrète est obligatoire : le numéro de suivi seul n'ouvre rien.
+- Vocabulaire : on écrit « aumône » partout sur le site, jamais « don ». Les noms internes (tables, actions, identifiants) gardent `don`.

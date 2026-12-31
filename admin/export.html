@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Export des données | Gestion Cuisine Caritative</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231d">
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231e">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -19,11 +19,11 @@
       </div>
     </div>
 
-    <div class="pkg-grid" style="grid-template-columns:repeat(2,1fr);">
+    <div class="pkg-grid">
       <div class="admin-card">
         <h3>Tout exporter (JSON)</h3>
         <p class="card-sub">Commandes, packages, médias, avis, comptes et statistiques en un seul fichier.</p>
-        <button class="btn btn-vert" onclick="adminExportAll()">Télécharger le fichier complet</button>
+        <button class="btn btn-bleu" onclick="adminExportAll()">Télécharger le fichier complet</button>
       </div>
       <div class="admin-card">
         <h3>Commandes (CSV)</h3>
@@ -43,9 +43,9 @@
     </div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231d"></script>
-<script src="../assets/js/serveur.js?v=20261231d"></script>
-<script src="../assets/js/admin.js?v=20261231d"></script>
+<script src="../assets/js/store.js?v=20261231e"></script>
+<script src="../assets/js/serveur.js?v=20261231e"></script>
+<script src="../assets/js/admin.js?v=20261231e"></script>
 <script>
 adminOuvrir(() => {
 adminRenderShell('export.html', 'Export des données', 'Téléchargez vos données pour archivage, comptabilité ou analyse externe.');

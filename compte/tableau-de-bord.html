@@ -5,45 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mon tableau de bord | Cuisine Caritative</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231d">
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231e">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
   <aside class="admin-sidebar espace-menu">
-    <a href="../index.html" class="brand-mini" aria-label="Cuisine Caritative, retour au site"><img src="../assets/img/logo-icone.png" alt=""><span>Cuisine Caritative</span></a>
+    <a href="../index.html" class="brand-mini" aria-label="Cuisine Caritative, retour au site"><img src="../assets/img/logo-horizontal-blanc.png" alt=""></a>
     <div class="espace-bonjour">
       <span class="espace-initiale" id="client-initiale" aria-hidden="true"></span>
       <b>Bonjour <span id="client-name"></span></b>
       <small id="client-email"></small>
     </div>
     <nav class="admin-nav" aria-label="Mon espace">
-      <a href="#mes-dons" class="active"><svg class="ico" aria-hidden="true"><use href="../assets/img/icones.svg#receipt-text"/></svg> Mes dons</a>
+      <a href="#mes-dons" class="active"><svg class="ico" aria-hidden="true"><use href="../assets/img/icones.svg#receipt-text"/></svg> Mes aumônes</a>
       <a href="#media-section"><svg class="ico" aria-hidden="true"><use href="../assets/img/icones.svg#camera"/></svg> Mes photos</a>
       <a href="#donner"><svg class="ico" aria-hidden="true"><use href="../assets/img/icones.svg#utensils"/></svg> Donner à nouveau</a>
       <a href="#mon-avis"><svg class="ico" aria-hidden="true"><use href="../assets/img/icones.svg#message-circle"/></svg> Mon avis</a>
       <a href="../index.html"><svg class="ico" aria-hidden="true"><use href="../assets/img/icones.svg#house"/></svg> Retour au site</a>
       <a href="#" id="logout-link"><svg class="ico" aria-hidden="true"><use href="../assets/img/icones.svg#log-out"/></svg> Se déconnecter</a>
     </nav>
-    <a href="../commande.html" class="btn btn-accent espace-cta">Faire un don</a>
+    <a href="../commande.html" class="btn btn-accent espace-cta">Faire une aumône</a>
   </aside>
   <main class="admin-main">
-    <h1 class="espace-titre">Mon espace donateur</h1>
+    <h1 class="espace-titre">Bonjour <span id="client-prenom"></span></h1>
     <div class="espace-colonnes">
       <div class="espace-principal">
         <div class="kpi-grid">
-          <div class="kpi-card"><span>Demandes de don</span><b id="stat-dons">0</b></div>
-          <div class="kpi-card"><span>Dons confirmés</span><b id="stat-montant">0</b></div>
+          <div class="kpi-card"><span>Demandes d'aumône</span><b id="stat-dons">0</b></div>
+          <div class="kpi-card"><span>Aumônes confirmées</span><b id="stat-montant">0</b></div>
           <div class="kpi-card"><span>Personnes aidées</span><b id="stat-personnes">0</b></div>
         </div>
 
         <section class="espace-section" id="mes-dons">
-          <h2>Mes dons</h2>
-          <div class="don-list" id="historique"><p class="hint">Chargement de vos dons</p></div>
+          <h2>Mes aumônes</h2>
+          <div class="don-list" id="historique"><p class="hint">Chargement de vos aumônes</p></div>
         </section>
 
         <section class="espace-section" id="media-section">
-          <h2>Photos et vidéos de mes dons</h2>
+          <h2>Photos et vidéos de mes aumônes</h2>
           <div class="preuves" id="client-media-gallery"></div>
         </section>
 
@@ -58,7 +58,7 @@
             <p class="hint" style="margin-bottom:20px;">Votre avis pourra être publié sur la page Avis après vérification.</p>
       <form id="client-avis-form">
         <div class="field">
-          <label for="ca-ref">Concernant quel don ? (facultatif)</label>
+          <label for="ca-ref">Concernant quelle aumône ? (facultatif)</label>
           <select id="ca-ref"></select>
         </div>
         <div class="field">
@@ -80,16 +80,16 @@
         </section>
         <p class="hint"><a href="#" id="delete-link" class="lien">Supprimer mon espace</a></p>
       </div>
-      <aside class="order-aside" id="don-suivi" aria-label="Mon don en cours"></aside>
+      <aside class="order-aside" id="don-suivi" aria-label="Mon aumône en cours"></aside>
     </div>
   </main>
 </div>
 
-<script src="../assets/js/store.js?v=20261231d"></script>
-<script src="../assets/js/serveur.js?v=20261231d"></script>
-<script src="../assets/js/media.js?v=20261231d"></script>
-<script src="../assets/js/main.js?v=20261231d"></script>
-<script src="../assets/js/compte.js?v=20261231d"></script>
+<script src="../assets/js/store.js?v=20261231e"></script>
+<script src="../assets/js/serveur.js?v=20261231e"></script>
+<script src="../assets/js/media.js?v=20261231e"></script>
+<script src="../assets/js/main.js?v=20261231e"></script>
+<script src="../assets/js/compte.js?v=20261231e"></script>
 <script>compteOuvrir();</script>
 </body>
 </html>

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Commandes | Gestion Cuisine Caritative</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231d">
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231e">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -15,27 +15,24 @@
     <div class="admin-topbar">
       <div>
         <h1 id="admin-title">Commandes</h1>
-        <p id="admin-subtitle" class="hint">Suivez et mettez à jour le statut de chaque don.</p>
+        <p id="admin-subtitle" class="hint">Vérifiez le paiement sur votre téléphone, puis confirmez.</p>
       </div>
     </div>
 
-    <div class="admin-card">
-      <div style="overflow-x:auto;">
-        <table class="data-table" style="min-width:720px;">
-          <thead><tr><th>Réf.</th><th>Client</th><th>Formule</th><th>Montant</th><th>Date souhaitée</th><th>Statut</th><th>Médias</th></tr></thead>
-          <tbody id="commandes-body"></tbody>
-        </table>
-      </div>
+    <div class="cmd-outils">
+      <input type="search" id="cmd-cherche" placeholder="Nom, numéro, contact ou pays" aria-label="Rechercher une commande">
+      <div class="filters-bar" id="cmd-filtres"></div>
     </div>
+    <div class="cmd-liste" id="cmd-liste"></div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231d"></script>
-<script src="../assets/js/serveur.js?v=20261231d"></script>
-<script src="../assets/js/admin.js?v=20261231d"></script>
+<script src="../assets/js/store.js?v=20261231e"></script>
+<script src="../assets/js/serveur.js?v=20261231e"></script>
+<script src="../assets/js/admin.js?v=20261231e"></script>
 <script>
 adminOuvrir(() => {
-adminRenderShell('commandes.html', 'Commandes', 'Suivez et mettez à jour le statut de chaque don.');
-adminRenderCommandes();
+adminRenderShell('commandes.html', 'Commandes', 'Vérifiez le paiement sur votre téléphone, puis confirmez.');
+adminRenderListe('don');
 });
 </script>
 </body>

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tableau de bord | Gestion Cuisine Caritative</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231d">
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231e">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -21,27 +21,26 @@
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi-card"><span>Dons enregistrés</span><b id="kpi-dons">0</b></div>
-      <div class="kpi-card"><span>Montant des demandes</span><b id="kpi-montant">0</b></div>
-      <div class="kpi-card"><span>Bénéficiaires estimés</span><b id="kpi-beneficiaires">0</b></div>
+      <div class="kpi-card kpi-fort"><span>Paiements à vérifier</span><b id="kpi-verifier">0</b></div>
+      <div class="kpi-card"><span>Aumônes confirmées</span><b id="kpi-montant">0</b></div>
+      <div class="kpi-card"><span>Demandes reçues</span><b id="kpi-dons">0</b></div>
+      <div class="kpi-card"><span>Personnes concernées</span><b id="kpi-beneficiaires">0</b></div>
     </div>
-
-    <div class="admin-card">
-      <h3>Dernières commandes</h3>
-      <p class="card-sub">Les 6 dons les plus récents.</p>
-      <div style="overflow-x:auto;">
-        <table class="data-table" style="min-width:600px;">
-          <thead><tr><th>Réf.</th><th>Client</th><th>Formule</th><th>Montant</th><th>Statut</th></tr></thead>
-          <tbody id="recent-orders"></tbody>
-        </table>
-      </div>
-      <div style="margin-top:16px;"><a href="commandes.html" class="btn btn-sm btn-outline">Voir toutes les commandes</a></div>
+    <div class="admin-colonnes">
+      <section class="espace-section">
+        <div class="tete-ligne"><h2>À vérifier maintenant</h2><a class="lien" href="commandes.html">Toutes les commandes</a></div>
+        <div class="cmd-liste" id="a-verifier"></div>
+      </section>
+      <aside class="admin-card">
+        <h2>Prochaines distributions</h2>
+        <ul class="a-venir" id="a-venir"></ul>
+      </aside>
     </div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231d"></script>
-<script src="../assets/js/serveur.js?v=20261231d"></script>
-<script src="../assets/js/admin.js?v=20261231d"></script>
+<script src="../assets/js/store.js?v=20261231e"></script>
+<script src="../assets/js/serveur.js?v=20261231e"></script>
+<script src="../assets/js/admin.js?v=20261231e"></script>
 <script>
 adminOuvrir(() => {
 adminRenderShell('dashboard.html', 'Tableau de bord', "Vue d'ensemble de l'activité de la plateforme.");

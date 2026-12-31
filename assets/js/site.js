@@ -90,8 +90,8 @@ function ccRendreSite(){
     const cards = contacts.filter(c => c.affichage !== 'pied').map(c => {
       const l = safeUrl(c.lien);
       let body;
-      if(c.lien && /^(tel:|https:\/\/wa\.me)/i.test(c.lien)) body = `<a href="${esc(l)}" class="btn btn-vert btn-sm">${esc(c.valeur)}</a>`;
-      else if(c.lien) body = `<p><a href="${esc(l)}" style="color:var(--vert-fonce);font-weight:600;">${esc(c.valeur)}</a></p>`;
+      if(c.lien && /^(tel:|https:\/\/wa\.me)/i.test(c.lien)) body = `<a href="${esc(l)}" class="btn btn-bleu btn-sm">${esc(c.valeur)}</a>`;
+      else if(c.lien) body = `<p><a href="${esc(l)}" style="color:var(--bleu-nuit);font-weight:600;">${esc(c.valeur)}</a></p>`;
       else body = `<p>${esc(c.valeur)}</p>`;
       return `<div class="contact-info-card"><h3>${esc(c.libelle)}</h3>${c.description ? `<p>${esc(c.description)}</p>` : ''}${body}</div>`;
     }).join('');
@@ -110,7 +110,7 @@ function ccRendreSite(){
     if($('ap-engagements')) $('ap-engagements').innerHTML = (ap.engagements || []).map(e =>
       `<div class="badge-dignite"><svg viewBox="0 0 24 24"><path d="${ICONS[e.icone] || ICONS.shield}"/></svg><div><h3 style="margin-bottom:6px;">${esc(e.titre)}</h3><p>${esc(e.texte)}</p></div></div>`).join('');
     if($('ap-equipe')) $('ap-equipe').innerHTML = `<h2>${esc(ap.equipe_titre)}</h2><p>${esc(ap.equipe_texte)}</p><a href="contact.html" class="btn btn-outline">Nous écrire</a>`;
-    if($('ap-signalement')) $('ap-signalement').innerHTML = `<span class="eyebrow">${esc(ap.signalement_badge)}</span><h3>${esc(ap.signalement_titre)}</h3><p>${esc(ap.signalement_texte)}</p><a href="contact.html" class="btn btn-vert btn-block">Faire un signalement</a>`;
+    if($('ap-signalement')) $('ap-signalement').innerHTML = `<span class="eyebrow">${esc(ap.signalement_badge)}</span><h3>${esc(ap.signalement_titre)}</h3><p>${esc(ap.signalement_texte)}</p><a href="contact.html" class="btn btn-bleu btn-block">Faire un signalement</a>`;
   }
 
   /* ---------- Nos actions : galerie photos / vidéos ---------- */
@@ -199,7 +199,7 @@ function ccRendreSite(){
           <p class="blog-meta">${fmtDate(a.date)}</p>
           <h3 style="font-size:1.15rem;">${esc(a.titre)}</h3>
           <p>${esc(a.extrait)}</p>
-          ${String(a.contenu || '').trim() !== String(a.extrait || '').trim() ? `<a href="article.html?id=${encodeURIComponent(a.id)}" style="color:var(--vert-fonce); font-weight:600;">Lire l'article →</a>` : ''}
+          ${String(a.contenu || '').trim() !== String(a.extrait || '').trim() ? `<a href="article.html?id=${encodeURIComponent(a.id)}" style="color:var(--bleu-nuit); font-weight:600;">Lire l'article →</a>` : ''}
         </div>
       </article>`).join('') : '<p class="hint">Aucun article pour le moment.</p>';
     $('blog-grid').querySelectorAll('.blog-thumb[data-media]').forEach(el => { const id = el.getAttribute('data-media'); if(id) ccMedia.paint(el, id); });

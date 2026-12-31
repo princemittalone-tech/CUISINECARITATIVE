@@ -14,10 +14,10 @@ const CC_IMAGE_SLOTS = [
   { id:'formule-deuil', label:"Formules : funérailles", page:'packages.html', defaut:'assets/img/photos/plats-partages.webp' },
   { id:'formule-religieux', label:"Formules : occasions religieuses", page:'packages.html', defaut:'assets/img/photos/dattes.webp' },
   { id:'formule-surmesure', label:"Formules : sur mesure", page:'packages.html', defaut:'assets/img/photos/legumes-marche.webp' },
-  { id:'hero-don-horaire', label:"1h de mon salaire : visuel principal", page:'don-horaire.html', defaut:'assets/img/photos/haricots-tomate.webp' },
+  { id:'hero-don-horaire', label:"1h de mon salaire : visuel principal", page:'heure-de-salaire.html', defaut:'assets/img/photos/haricots-tomate.webp' },
   { id:'hero-organisations', label:"Entreprises : visuel principal", page:'organisations.html', defaut:'assets/img/photos/racines.webp' },
   { id:'hero-a-propos', label:"À propos : visuel principal", page:'a-propos.html', defaut:'assets/img/photos/tomates.webp' },
-  { id:'compte-login', label:"Espace donateur : panneau de connexion", page:'compte/index.html', defaut:'assets/img/photos/legumes-marche.webp' },
+  { id:'compte-login', label:"Espace client : panneau de connexion", page:'compte/index.html', defaut:'assets/img/photos/legumes-marche.webp' },
   { id:'admin-login', label:"Espace gérant : fond de connexion", page:'admin/index.html', defaut:'assets/img/photos/legumes-marche.webp' },
 ];
 

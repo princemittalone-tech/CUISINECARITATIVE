@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cagnottes | Gestion Cuisine Caritative</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231d">
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231e">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -15,7 +15,7 @@
     <div class="admin-topbar">
       <div>
         <h1 id="admin-title">Cagnottes (1h de salaire)</h1>
-        <p id="admin-subtitle" class="hint">Les causes proposées aux donateurs sur la page « 1h de mon salaire ».</p>
+        <p id="admin-subtitle" class="hint">Les causes proposées aux visiteurs sur la page « 1h de mon salaire ».</p>
       </div>
       <button class="btn btn-accent btn-sm" id="add-cagnotte-btn">+ Nouvelle cagnotte</button>
     </div>
@@ -31,12 +31,12 @@
     </div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231d"></script>
-<script src="../assets/js/serveur.js?v=20261231d"></script>
-<script src="../assets/js/admin.js?v=20261231d"></script>
+<script src="../assets/js/store.js?v=20261231e"></script>
+<script src="../assets/js/serveur.js?v=20261231e"></script>
+<script src="../assets/js/admin.js?v=20261231e"></script>
 <script>
 adminOuvrir(() => {
-adminRenderShell('cagnottes.html', 'Cagnottes (1h de salaire)', 'Les causes proposées aux donateurs sur la page « 1h de mon salaire ».');
+adminRenderShell('cagnottes.html', 'Cagnottes (1h de salaire)', 'Les causes proposées aux visiteurs sur la page « 1h de mon salaire ».');
 adminRenderCagnottes();
 document.getElementById('add-cagnotte-btn').addEventListener('click', adminAddCagnotte);
 });

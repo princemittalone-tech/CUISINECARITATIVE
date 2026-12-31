@@ -50,7 +50,7 @@ const ccServeur = (function(){
     return true;
   }
 
-  /* ---------- Dons et espace donateur ---------- */
+  /* ---------- Dons et espace client ---------- */
   const mesDons = () => { try{ return JSON.parse(lire(CLE_DONS)) || []; }catch(e){ return []; } };
   async function enregistrerDon(don){
     const r = await appel('POST', 'don', don);
@@ -98,8 +98,12 @@ const ccServeur = (function(){
   }
   window.addEventListener('beforeunload', (e) => { if(attente){ e.preventDefault(); e.returnValue = ''; } });
 
+  // Le client connecté, ou null. Une seule question au serveur par page.
+  let moiPromesse = null;
+  const moi = () => moiPromesse || (moiPromesse = appel('GET', 'moi').then(m => m.connecte ? m : null, () => null));
+
   return {
-    appel, actif, actualiser, enregistrerDon, mesDons, ouvrirGerant, pousser,
+    moi, appel, actif, actualiser, enregistrerDon, mesDons, ouvrirGerant, pousser,
     oublierGerant(){ ecrire(CLE_GERANT, null); },
     oublierDons(){ ecrire(CLE_DONS, null); },
     statut: (ref, statut) => enFile(() => appel('PUT', 'statut', { ref, statut })),
