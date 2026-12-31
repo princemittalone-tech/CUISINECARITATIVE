@@ -91,7 +91,7 @@ const ccServeur = (function(){
     verser(db, d.contenu);
     db.commandes = d.dons.filter(x => x.type === 'don');
     db.dons_horaire = d.dons.filter(x => x.type === 'heure');
-    db.medias = d.medias; db.avis = d.avis; db._pris = d.pris; db._en_ligne = true;
+    db._whatsapp_auto = d.whatsappAuto; db.medias = d.medias; db.avis = d.avis; db._pris = d.pris; db._en_ligne = true;
     db.disponibilites = ccDisponibilites(db.regles_agenda);
     ccMemoire = db;
     Object.values(CLES).forEach(k => { envoye[k] = JSON.stringify(db[k]); });
@@ -105,8 +105,20 @@ const ccServeur = (function(){
   return {
     moi, appel, actif, actualiser, enregistrerDon, mesDons, ouvrirGerant, pousser,
     oublierGerant(){ ecrire(CLE_GERANT, null); },
+    garderDon(ref, cle){ if(!mesDons().some(d => d.ref === ref)) ecrire(CLE_DONS, JSON.stringify([{ ref, cle }, ...mesDons()].slice(0, 50))); },
+    async preuve(ref, cle, id){
+      const r = await fetch(`${RACINE}?a=preuve`, { method: 'POST', credentials: 'same-origin', headers: { 'x-cc': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, cle, id }) });
+      if(!r.ok) throw new Error('Preuve indisponible.');
+      return URL.createObjectURL(await r.blob());
+    },
     oublierDons(){ ecrire(CLE_DONS, null); },
-    statut: (ref, statut) => enFile(() => appel('PUT', 'statut', { ref, statut })),
+    // Renvoie le message destiné au client, ou null
+    async statut(ref, statut){
+      let r = null;
+      await enFile(async () => { r = await appel('PUT', 'statut', { ref, statut }); });
+      return r;
+    },
+    prevenu: (ref) => enFile(() => appel('POST', 'prevenu', { ref })),
     publierAvis: (id, publie) => enFile(() => appel('PUT', 'avis', { id, publie })),
     urlMedia: (id) => `${RACINE}?a=media&id=${encodeURIComponent(id)}`,
     async envoyerMedia(id, blob, plus){

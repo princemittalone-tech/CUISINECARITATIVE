@@ -197,12 +197,6 @@ const ccStore = {
     db.commandes.unshift(cmd);
     ccSaveDb(db);
   },
-  updateCommandeStatut(ref, statut){
-    const db = ccLoadDb();
-    const c = db.commandes.find(c => c.ref === ref);
-    if(c){ c.statut = statut; if(ccMemoire) return ccServeur.statut(ref, statut); ccSaveDb(db); }
-  },
-
   // ---------- Cagnottes (dons "1h de mon salaire") ----------
   getCagnottes(onlyActive){
     const db = ccLoadDb();
@@ -233,12 +227,6 @@ const ccStore = {
     db.dons_horaire.unshift(don);
     ccSaveDb(db);
   },
-  updateDonHoraireStatut(ref, statut){
-    const db = ccLoadDb();
-    const d = db.dons_horaire.find(d => d.ref === ref);
-    if(d){ d.statut = statut; if(ccMemoire) return ccServeur.statut(ref, statut); ccSaveDb(db); }
-  },
-
   // ---------- Disponibilités (agenda admin) ----------
   getDisponibilites(){ return ccLoadDb().disponibilites; },
   setDateCapacite(dateIso, capacite){

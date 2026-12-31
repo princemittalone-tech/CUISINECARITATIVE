@@ -6,7 +6,7 @@
 <title>Photos & vidéos | Gestion Cuisine Caritative</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/img/favicon.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231e">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231f">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -14,46 +14,23 @@
   <main class="admin-main">
     <div class="admin-topbar">
       <div>
-        <h1 id="admin-title">Photos &amp; vidéos</h1>
+        <h1 id="admin-title">Preuves aux clients</h1>
         <p id="admin-subtitle" class="hint">Envoyez les preuves de distribution aux clients.</p>
       </div>
     </div>
 
-    <div class="admin-card" style="max-width:720px;">
-      <h3>1. Choisissez la commande</h3>
-      <div class="field">
-        <label for="media-ref-select">Commande</label>
-        <select id="media-ref-select"></select>
-      </div>
-
-      <h3 style="margin-top:24px;">2. Ajoutez les fichiers</h3>
-      <div class="field">
-        <label for="media-label">Légende (facultatif)</label>
-        <input type="text" id="media-label" placeholder="Ex : Distribution du 12 septembre, quartier Akpakpa">
-      </div>
-      <label class="upload-drop" for="media-input">
-        📎 Cliquez pour choisir des photos ou vidéos depuis votre téléphone ou votre ordinateur
-      </label>
-      <input type="file" id="media-input" accept="image/*,video/*" multiple style="display:none;">
-      <div class="media-thumb-row" id="media-thumb-row"></div>
-
-      <h3 style="margin-top:24px;">3. Prévenez le client</h3>
-      <p class="hint">Le statut passe à « Réalisée », puis un message prêt à envoyer s'ouvre dans WhatsApp ou votre messagerie.</p>
-      <button class="btn btn-accent" id="send-btn">Marquer comme réalisée</button>
-      <a class="btn btn-bleu" id="send-link" target="_blank" rel="noopener" style="display:none;">Message</a>
-    </div>
+    <div class="admin-tabs" id="preuves-onglets"></div>
+    <div id="preuves-vue"></div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231e"></script>
-<script src="../assets/js/serveur.js?v=20261231e"></script>
-<script src="../assets/js/media.js?v=20261231e"></script>
-<script src="../assets/js/admin.js?v=20261231e"></script>
+<script src="../assets/js/store.js?v=20261231f"></script>
+<script src="../assets/js/serveur.js?v=20261231f"></script>
+<script src="../assets/js/media.js?v=20261231f"></script>
+<script src="../assets/js/admin.js?v=20261231f"></script>
 <script>
 adminOuvrir(() => {
-adminRenderShell('medias.html', 'Photos & vidéos', 'Envoyez les preuves de distribution aux clients.');
+adminRenderShell('medias.html', 'Preuves aux clients', 'Chaque commande payée et les photos ou vidéos envoyées.');
 adminRenderMedias();
-document.getElementById('media-input').addEventListener('change', (e) => adminHandleMediaUpload(e.target.files));
-document.getElementById('send-btn').addEventListener('click', adminSendToClient);
 });
 </script>
 </body>

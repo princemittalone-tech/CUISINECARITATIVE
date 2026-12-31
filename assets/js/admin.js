@@ -8,19 +8,19 @@ const ADMIN_NAV = [
   { group:'Activité' },
   { href:'dashboard.html', label:'Tableau de bord', icon:'layout-dashboard' },
   { href:'commandes.html', label:'Commandes', icon:'receipt-text' },
-  { href:'dons-horaire.html', label:'1h de salaire', icon:'clock' },
+  { href:'medias.html', label:'Preuves aux clients', icon:'camera' },
   { href:'agenda.html', label:'Agenda', icon:'calendar-days' },
+  { href:'visites.html', label:'Visiteurs', icon:'chart-column' },
   { group:'Offre' },
-  { href:'packages.html', label:'Packages & prix', icon:'tag' },
+  { href:'packages.html', label:'Formules et prix', icon:'tag' },
   { href:'cagnottes.html', label:'Cagnottes (1h)', icon:'hand-coins' },
   { group:'Contenu du site' },
-  { href:'actions.html', label:'Nos actions (galerie)', icon:'camera' },
+  { href:'actions.html', label:'Nos actions (galerie)', icon:'image' },
   { href:'articles.html', label:'Blog', icon:'newspaper' },
-  { href:'statistiques.html', label:'Statistiques affichées', icon:'chart-column' },
+  { href:'statistiques.html', label:'Chiffres affichés', icon:'hand-coins' },
   { href:'contenu.html', label:'À propos, contacts, réseaux', icon:'pencil' },
   { href:'images.html', label:'Images du site', icon:'image' },
   { group:'Relation clients' },
-  { href:'medias.html', label:'Preuves aux clients', icon:'send' },
   { href:'avis.html', label:'Avis clients', icon:'message-circle' },
   { group:'Réglages' },
   { href:'parametres.html', label:'Paramètres', icon:'settings' },
@@ -41,10 +41,8 @@ async function adminOuvrir(rendre){
 // Nombre de paiements à vérifier, dans le menu
 function adminBadges(){
   document.querySelectorAll('.admin-badge').forEach(x => x.remove());
-  [['commandes.html', false], ['dons-horaire.html', true]].forEach(([page, heure]) => {
-    const n = adminToutes().filter(c => adminEtat(c) === 'verifier' && (c.type === 'heure') === heure).length;
-    if(n) document.querySelector(`.admin-lien[href="${page}"]`).insertAdjacentHTML('beforeend', `<span class="admin-badge" aria-label="${n} à vérifier">${n}</span>`);
-  });
+  const n = adminToutes().filter(c => adminEtat(c) === 'verifier').length;
+  if(n) document.querySelector('.admin-lien[href="commandes.html"]').insertAdjacentHTML('beforeend', `<span class="admin-badge" aria-label="${n} à vérifier">${n}</span>`);
 }
 
 function adminRenderShell(activeHref, title, subtitle){
@@ -63,7 +61,16 @@ function adminRenderShell(activeHref, title, subtitle){
   const menu = barre.querySelector('.admin-menu-btn');
   menu.addEventListener('click', () => menu.setAttribute('aria-expanded', String(barre.classList.toggle('ouvert'))));
   adminBadges();
-  document.getElementById('admin-title').textContent = title;
+  // Retour : page précédente du gérant, sinon tableau de bord ; depuis le tableau de bord, le site
+  const titre = document.getElementById('admin-title'), accueil = activeHref === 'dashboard.html';
+  titre.textContent = title;
+  if(!document.querySelector('.admin-retour')){
+    titre.insertAdjacentHTML('beforebegin', `<a class="admin-retour" href="${accueil ? '../index.html' : 'dashboard.html'}">${ccIcone('arrow-left')} ${accueil ? 'Retour au site' : 'Retour'}</a>`);
+    document.querySelector('.admin-retour').addEventListener('click', (e) => {
+      if(accueil || !document.referrer.startsWith(location.origin + '/admin/') || /\/admin\/(index)?(\.html)?$/.test(document.referrer) || history.length < 2) return;
+      e.preventDefault(); history.back();
+    });
+  }
   if(subtitle) document.getElementById('admin-subtitle').textContent = subtitle;
   document.getElementById('admin-logout')?.addEventListener('click', (e) => {
     e.preventDefault();
@@ -74,10 +81,10 @@ function adminRenderShell(activeHref, title, subtitle){
 
 /* ---------- Tableau de bord ---------- */
 const ADMIN_PAGE_NAMES = {
-  'index':'Accueil', 'comment-ca-marche':'Comment ça marche', 'packages':'Nos packages', 'commande':'Faire une aumône',
-  'heure-de-salaire':'1h de mon salaire', 'don-horaire':'1h de mon salaire', 'galerie':'Nos actions', 'organisations':'Entreprises', 'a-propos':'À propos',
+  'index':'Accueil', 'comment-ca-marche':'Comment ça marche', 'packages':'Nos formules', 'commande':'Faire une aumône',
+  'heure-de-salaire':'1h de mon salaire', 'galerie':'Nos actions', 'organisations':'Entreprises', 'a-propos':'À propos',
   'blog':'Blog', 'article':'Article de blog', 'contact':'Contact', 'suivi':'Suivi de commande', 'mentions-legales':'Transparence',
-  'avis':'Avis de nos clients', 'compte-index':'Espace client (connexion)', 'compte-tableau-de-bord':'Espace client (tableau de bord)',
+  'avis':'Avis de nos clients', 'compte':'Connexion client', 'compte/index':'Connexion client', 'compte/tableau-de-bord':'Espace client',
 };
 // Les anciennes données stockaient « index.html » ; les nouvelles « index »
 function adminNormPage(p){ return String(p || '').replace(/\.html$/, '') || 'index'; }
@@ -100,10 +107,65 @@ function adminLienWhatsApp(c){
   return `https://wa.me/${n}?text=${encodeURIComponent(`Bonjour ${c.nom}, ici Cuisine Caritative au sujet de votre commande ${c.ref}.`)}`;
 }
 
+/* ---------- Statut et message au client ---------- */
+const ADMIN_ANNONCES = { 'Confirmée':'paiement reçu, commande confirmée', 'Confirmé':'paiement reçu, contribution confirmée', 'En préparation':'repas en préparation', 'Réalisée':'distribution réalisée' };
+const adminPreuves = (ref) => ccStore.getMediasByRef(ref);
+function adminTexte(c){
+  const suite = c.statut === 'Réalisée' ? (adminPreuves(c.ref).length ? ', vos preuves sont en ligne' : ', vos preuves arrivent bientôt') : '';
+  return [
+    `Bonjour ${c.nom}, voici des nouvelles de votre aumône.`,
+    `Numéro de suivi de commande : ${c.ref}`,
+    `Statut : ${ADMIN_ANNONCES[c.statut]}${suite}`,
+    `Voir la commande, les preuves et ouvrir votre espace : ${c.cle ? `${location.origin}/suivi#${c.cle}.${c.ref}` : `${location.origin}/compte`}`,
+    'Cuisine Caritative',
+  ].join('\n');
+}
+const adminDernierMessage = (c) => (c.messages || []).filter(m => m.statut === c.statut).pop();
+
+async function adminChangerStatut(ref, statut, apres){
+  const c = adminToutes().find(x => x.ref === ref);
+  const r = await ccServeur.statut(ref, statut);
+  if(r){
+    c.statut = statut;
+    const m = r.message;
+    if(m && m.etat === 'envoye'){
+      (c.messages = c.messages || []).push({ statut, mode: 'auto', quand: new Date().toISOString() });
+      adminToast('Statut enregistré. Le client est prévenu sur WhatsApp.');
+    } else if(m) adminPrevenir(c, apres, m.etat === 'echec' ? `L'envoi automatique n'a pas marché : ${m.erreur}` : '');
+    else adminToast('Statut enregistré.');
+    adminBadges();
+  }
+  if(apres) apres();
+}
+
+// Message prêt : une pression ouvre WhatsApp sur la conversation du client
+function adminPrevenir(c, apres, alerte){
+  document.getElementById('admin-message')?.remove();
+  const texte = adminTexte(c), tel = String(c.contact || '').replace(/\D/g, ''), mail = /@/.test(c.contact || '');
+  const lien = mail ? `mailto:${encodeURIComponent(c.contact)}?subject=${encodeURIComponent('Votre commande ' + c.ref)}&body=${encodeURIComponent(texte)}` : `https://wa.me/${tel.replace(/^00/, '')}?text=${encodeURIComponent(texte)}`;
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="admin-message" class="admin-dialog" aria-labelledby="admin-message-titre">
+    <h2 id="admin-message-titre">Prévenir ${adminEsc(c.nom || 'le client')}</h2>
+    ${alerte ? `<p class="erreur">${adminEsc(alerte)}</p>` : ''}
+    <p class="admin-bulle">${adminEsc(texte).replace(/\n/g, '<br>')}</p>
+    ${c.statut === 'Réalisée' && !adminPreuves(c.ref).length ? `<p class="hint">Aucune preuve n'est encore ajoutée. <a class="lien" href="medias.html?ref=${encodeURIComponent(c.ref)}">Ajouter les preuves d'abord</a></p>` : ''}
+    <a class="btn btn-accent btn-block" href="${adminEsc(lien)}" target="_blank" rel="noopener" data-envoyer>${ccIcone('send')} ${mail ? "Ouvrir l'email" : 'Envoyer sur WhatsApp'}</a>
+    <button type="button" class="btn btn-outline btn-block" data-plus-tard>Plus tard</button>
+  </dialog>`);
+  const boite = document.getElementById('admin-message');
+  boite.querySelector('[data-envoyer]').addEventListener('click', () => {
+    (c.messages = c.messages || []).push({ statut: c.statut, mode: 'manuel', quand: new Date().toISOString() });
+    ccServeur.prevenu(c.ref);
+    boite.close(); if(apres) apres();
+  });
+  boite.querySelector('[data-plus-tard]').addEventListener('click', () => boite.close());
+  boite.showModal();
+}
+
 function adminCarte(c){
   const etat = adminEtat(c), e = adminEsc, contact = adminLienWhatsApp(c), heure = c.type === 'heure';
   const statuts = heure ? ['Reçu', 'Confirmé'] : ['Reçue', 'Confirmée', 'En préparation', 'Réalisée'];
   const info = (a, b) => b ? `<div><dt>${a}</dt><dd>${e(b)}</dd></div>` : '';
+  const annonce = ADMIN_ANNONCES[c.statut], dit = adminDernierMessage(c);
   const moyen = c.moyen ? ccStore.getPaiement()[c.moyen].nom : '';
   return `<article class="cmd-carte etat-${etat}" data-ref="${e(c.ref)}">
     <header><div><h3>${e(c.nom || 'Client')}</h3><p>${e(c.ref)}, reçue le ${e(adminJour(c.creeLe))}</p></div><span class="status-pill etat">${ADMIN_ETATS[etat]}</span></header>
@@ -112,26 +174,22 @@ function adminCarte(c){
       ${info('Montant', ccFormatFcfa(adminMontant(c)))}${c.total ? info('À recevoir, frais compris', `${ccFormatFcfa(c.total)} par ${moyen}`) : ''}
       ${info('Distribution', adminJour(c.date))}${info('Occasion', c.occasion)}${info('Pays', c.pays)}${info('Zone', c.zone)}${info('Contact', c.contact)}${heure ? info('Chaque mois', c.recurrent ? 'Oui' : 'Non') : ''}${info('Message', c.message)}
     </dl>
+    ${annonce ? `<p class="cmd-message">${dit ? `Client prévenu le ${new Date(dit.quand).toLocaleDateString('fr-FR', { day:'numeric', month:'long' })}` : 'Client pas encore prévenu'} <button type="button" class="lien" data-prevenir>${dit ? 'Renvoyer' : 'Prévenir'}</button></p>` : ''}
     <footer>
       ${etat === 'verifier' || etat === 'regler' ? `<button type="button" class="btn btn-sm btn-accent" data-recu>Paiement reçu, confirmer</button>` : ''}
       ${contact ? `<a class="btn btn-sm btn-outline" href="${e(contact)}" target="_blank" rel="noopener">Écrire au client</a>` : ''}
-      ${heure || etat === 'regler' || etat === 'verifier' ? '' : `<a href="medias.html?ref=${encodeURIComponent(c.ref)}" class="btn btn-sm btn-outline">Envoyer les photos</a>`}
+      ${heure || etat === 'regler' || etat === 'verifier' ? '' : `<a href="medias.html?ref=${encodeURIComponent(c.ref)}" class="btn btn-sm btn-outline">Preuves (${adminPreuves(c.ref).length})</a>`}
       <label>Statut <select data-statut>${statuts.map(s => `<option${s === c.statut ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
     </footer>
   </article>`;
 }
 
 function adminBrancherCartes(box, redessiner){
-  const changer = (ref, statut) => {
-    const c = adminToutes().find(x => x.ref === ref);
-    if(c.type === 'heure') ccStore.updateDonHoraireStatut(ref, statut); else ccStore.updateCommandeStatut(ref, statut);
-    adminToast(`${ref} : ${statut}.`);
-    adminBadges();
-    redessiner();
-  };
+  const changer = (ref, statut) => adminChangerStatut(ref, statut, redessiner);
   box.querySelectorAll('.cmd-carte').forEach(k => {
     const ref = k.getAttribute('data-ref');
     k.querySelector('[data-recu]')?.addEventListener('click', () => changer(ref, /^CCH/.test(ref) ? 'Confirmé' : 'Confirmée'));
+    k.querySelector('[data-prevenir]')?.addEventListener('click', () => adminPrevenir(adminToutes().find(x => x.ref === ref), redessiner));
     k.querySelector('[data-statut]').addEventListener('change', (ev) => changer(ref, ev.target.value));
   });
 }
@@ -152,16 +210,16 @@ function adminRenderDashboard(){
 }
 
 /* ---------- Commandes et 1h de salaire ---------- */
-function adminRenderListe(type){
+function adminRenderListe(){
   const box = $id('cmd-liste'), filtres = $id('cmd-filtres'), cherche = $id('cmd-cherche');
   let filtre = 'toutes';
   const dessiner = () => {
-    const base = adminToutes().filter(c => (c.type === 'heure') === (type === 'heure'));
-    const etats = ['toutes', 'verifier', 'regler', 'confirmee', ...(type === 'heure' ? [] : ['preparation', 'realisee'])];
-    filtres.innerHTML = etats.map(k => `<button type="button" class="filter-chip${k === filtre ? ' active' : ''}" data-k="${k}">${k === 'toutes' ? 'Toutes' : ADMIN_ETATS[k]} (${k === 'toutes' ? base.length : base.filter(c => adminEtat(c) === k).length})</button>`).join('');
+    const base = adminToutes(), garde = (c, k) => k === 'toutes' || (k === 'heure' ? c.type === 'heure' : adminEtat(c) === k);
+    const etats = ['toutes', 'verifier', 'regler', 'confirmee', 'preparation', 'realisee', 'heure'];
+    filtres.innerHTML = etats.map(k => `<button type="button" class="filter-chip${k === filtre ? ' active' : ''}" data-k="${k}">${{ toutes:'Toutes', heure:'1h de salaire' }[k] || ADMIN_ETATS[k]} (${base.filter(c => garde(c, k)).length})</button>`).join('');
     filtres.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { filtre = b.getAttribute('data-k'); dessiner(); }));
     const mot = cherche.value.trim().toLowerCase();
-    const vues = base.filter(c => (filtre === 'toutes' || adminEtat(c) === filtre) && (!mot || [c.ref, c.nom, c.contact, c.pays, adminTitre(c)].join(' ').toLowerCase().includes(mot)));
+    const vues = base.filter(c => garde(c, filtre) && (!mot || [c.ref, c.nom, c.contact, c.pays, adminTitre(c)].join(' ').toLowerCase().includes(mot)));
     box.innerHTML = vues.length ? vues.map(adminCarte).join('') : `<p class="vide">${base.length ? 'Rien ne correspond à cette recherche.' : 'Aucune commande pour le moment.'}</p>`;
     adminBrancherCartes(box, dessiner);
   };
@@ -224,71 +282,143 @@ function adminAddPackage(){
   adminRenderPackages();
 }
 
-/* ---------- Médias : envoi de photos/vidéos aux clients ---------- */
+/* ---------- Preuves aux clients ---------- */
+let adminPreuveOuverte = null;
+const adminVignette = (m) => m.type.startsWith('video')
+  ? `<video src="${ccServeur.urlMedia(m.id)}" controls playsinline preload="metadata"></video>`
+  : `<a href="${ccServeur.urlMedia(m.id)}" target="_blank" rel="noopener"><img src="${ccServeur.urlMedia(m.id)}" alt="${adminEsc(m.label)}" loading="lazy"></a>`;
+
 function adminRenderMedias(){
-  const select = document.getElementById('media-ref-select');
-  const commandes = ccStore.getCommandes();
-  select.innerHTML = commandes.map(c => `<option value="${adminEsc(c.ref)}">${adminEsc(c.ref)}, ${adminEsc(c.nom || 'client')} (${adminEsc(c.package)})</option>`).join('');
-
-  const params = new URLSearchParams(location.search);
-  const presetRef = params.get('ref');
-  if(presetRef) select.value = presetRef;
-
-  adminRenderMediaList();
-  select.addEventListener('change', adminRenderMediaList);
+  let vue = 'commandes', filtre = 'attente';
+  const boite = $id('preuves-vue'), onglets = $id('preuves-onglets');
+  adminPreuveOuverte = new URLSearchParams(location.search).get('ref');
+  if(adminPreuveOuverte) filtre = 'toutes';
+  const payees = () => adminToutes().filter(c => !['regler', 'verifier'].includes(adminEtat(c)));
+  const groupes = {
+    attente: ['À envoyer', c => !adminPreuves(c.ref).length],
+    envoyees: ['Envoyées', c => adminPreuves(c.ref).length > 0],
+    toutes: ['Toutes', () => true],
+  };
+  const dessiner = () => {
+    const medias = ccStore.get().medias, liste = payees();
+    onglets.innerHTML = [['commandes', `Par commande (${liste.length})`], ['tout', `Toutes les preuves (${medias.length})`]].map(([k, t]) => `<button type="button" class="${k === vue ? 'active' : ''}" aria-pressed="${k === vue}" data-vue="${k}">${t}</button>`).join('');
+    onglets.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { vue = b.dataset.vue; dessiner(); }));
+    if(vue === 'tout') return dessinerTout(medias);
+    const vus = liste.filter(groupes[filtre][1]);
+    boite.innerHTML = `<div class="filters-bar">${Object.entries(groupes).map(([k, [t, f]]) => `<button type="button" class="filter-chip${k === filtre ? ' active' : ''}" data-f="${k}">${t} (${liste.filter(f).length})</button>`).join('')}</div>
+      <div class="preuve-lignes">${vus.length ? vus.map(ligne).join('') : `<p class="vide">${liste.length ? 'Aucune commande dans cette liste.' : 'Les commandes apparaissent ici une fois leur paiement confirmé.'}</p>`}</div>`;
+    boite.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { filtre = b.dataset.f; dessiner(); }));
+    boite.querySelectorAll('.preuve-ligne').forEach(brancher);
+  };
+  const ligne = (c) => {
+    const l = adminPreuves(c.ref), ouverte = c.ref === adminPreuveOuverte, e = adminEsc, dit = adminDernierMessage(c);
+    return `<article class="preuve-ligne" data-ref="${e(c.ref)}">
+      <button type="button" class="preuve-tete" aria-expanded="${ouverte}">
+        <span><b>${e(c.nom || 'Client')}</b><small>${e(c.ref)}</small></span>
+        <span><b>${e(adminTitre(c))}</b><small>${c.date ? 'Distribution : ' + e(adminJour(c.date)) : 'Reçue : ' + e(adminJour(c.creeLe))}</small></span>
+        <span class="status-pill etat-${adminEtat(c)}"><i class="etat">${ADMIN_ETATS[adminEtat(c)]}</i></span>
+        <span class="preuve-nb${l.length ? '' : ' zero'}">${l.length ? `${l.length} preuve${l.length > 1 ? 's' : ''}` : 'Aucune preuve'}<small>${dit ? 'Client prévenu' : 'Client à prévenir'}</small></span>
+      </button>
+      ${ouverte ? `<div class="preuve-corps">
+        ${l.length ? `<div class="preuves">${l.map(m => `<figure class="preuve">${adminVignette(m)}<figcaption>${e(m.label)} <button type="button" class="lien" data-suppr="${e(m.id)}">Supprimer</button></figcaption></figure>`).join('')}</div>` : ''}
+        <div class="field"><label for="media-label">Légende (facultatif)</label><input type="text" id="media-label" maxlength="160" placeholder="Distribution du 12 septembre, quartier Akpakpa"></div>
+        <div class="preuve-actions">
+          <label class="btn btn-bleu">${ccIcone('camera')} Ajouter des photos ou vidéos<input type="file" accept="image/*,video/*" multiple hidden></label>
+          ${l.length ? `<button type="button" class="btn btn-accent" data-finir>${c.type === 'heure' || c.statut === 'Réalisée' ? 'Prévenir le client' : 'Marquer réalisée et prévenir'}</button>` : ''}
+        </div>
+      </div>` : ''}
+    </article>`;
+  };
+  const brancher = (art) => {
+    const ref = art.dataset.ref, c = adminToutes().find(x => x.ref === ref);
+    art.querySelector('.preuve-tete').addEventListener('click', () => { adminPreuveOuverte = adminPreuveOuverte === ref ? null : ref; dessiner(); });
+    art.querySelector('input[type=file]')?.addEventListener('change', async (ev) => { await adminAjouterPreuves(ref, ev.target.files, art.querySelector('#media-label').value.trim()); filtre = 'toutes'; dessiner(); });
+    art.querySelector('[data-finir]')?.addEventListener('click', () => c.type === 'heure' || c.statut === 'Réalisée' ? adminPrevenir(c, dessiner) : adminChangerStatut(ref, 'Réalisée', dessiner));
+    adminBrancherSuppression(art, dessiner);
+  };
+  const dessinerTout = (medias) => {
+    const toutes = adminToutes();
+    boite.innerHTML = medias.length ? `<div class="preuves">${[...medias].reverse().map(m => { const c = toutes.find(x => x.ref === m.ref) || {}; return `<figure class="preuve">${adminVignette(m)}<figcaption><b>${adminEsc(c.nom || 'Client')}</b>, ${adminEsc(m.ref)}<br>${adminEsc(m.label)}<br><button type="button" class="lien" data-ouvrir="${adminEsc(m.ref)}">Voir la commande</button> <button type="button" class="lien" data-suppr="${adminEsc(m.id)}">Supprimer</button></figcaption></figure>`; }).join('')}</div>` : '<p class="vide">Aucune preuve envoyée pour le moment.</p>';
+    boite.querySelectorAll('[data-ouvrir]').forEach(b => b.addEventListener('click', () => { vue = 'commandes'; filtre = 'toutes'; adminPreuveOuverte = b.dataset.ouvrir; dessiner(); boite.querySelector('.preuve-tete[aria-expanded=true]').scrollIntoView({ block: 'center' }); }));
+    adminBrancherSuppression(boite, dessiner);
+  };
+  dessiner();
 }
 
-function adminRenderMediaList(){
-  const ref = document.getElementById('media-ref-select').value;
-  const list = ccStore.getMediasByRef(ref);
-  const el = document.getElementById('media-thumb-row');
-  el.innerHTML = list.length ? list.map(m => (m.type.startsWith('image')
-      ? `<img class="media-thumb" src="${ccServeur.urlMedia(m.id)}" alt="${adminEsc(m.label)}" title="${adminEsc(m.label)}">`
-      : `<video class="media-thumb" src="${ccServeur.urlMedia(m.id)}" controls playsinline></video>`)
-      + `<button type="button" class="btn btn-sm btn-outline" data-suppr="${adminEsc(m.id)}">Supprimer</button>`
-    ).join('') : '<p class="hint">Aucun média envoyé pour cette commande.</p>';
-  el.querySelectorAll('[data-suppr]').forEach(b => b.addEventListener('click', async () => {
+function adminBrancherSuppression(zone, apres){
+  zone.querySelectorAll('[data-suppr]').forEach(b => b.addEventListener('click', async () => {
     if(!confirm('Supprimer ce fichier ? Le client ne le verra plus.')) return;
-    const id = b.getAttribute('data-suppr');
-    try{ await ccMedia.remove(id); }catch(e){ adminToast(e.message); return; }
-    const db = ccStore.get(); db.medias = db.medias.filter(m => m.id !== id);
-    adminRenderMediaList();
+    try{ await ccMedia.remove(b.dataset.suppr); }catch(e){ adminToast(e.message); return; }
+    const db = ccStore.get(); db.medias = db.medias.filter(m => m.id !== b.dataset.suppr);
+    apres();
   }));
 }
 
-async function adminHandleMediaUpload(files){
-  const ref = document.getElementById('media-ref-select').value;
-  if(!ref){ adminToast('Choisissez une commande.'); return; }
-  const label = document.getElementById('media-label').value.trim() || 'Preuve de distribution';
+async function adminAjouterPreuves(ref, files, label){
   for(const file of [...files]){
     adminToast('Envoi en cours');
     try{
       const video = file.type.startsWith('video/');
       if(!video && !file.type.startsWith('image/')) throw new Error('Choisissez une photo ou une vidéo.');
       if(video && file.size > ccMedia.MAX_VIDEO_MB * 1024 * 1024) throw new Error(`Vidéo trop lourde (${ccMedia.MAX_VIDEO_MB} Mo maximum). Envoyez-la plutôt sur WhatsApp.`);
-      const blob = video ? file : await ccMedia.compressImage(file);
-      const id = ccMedia.newId();
-      await ccServeur.envoyerMedia(id, blob, { ref, label });
-      ccStore.get().medias.push({ id, type: blob.type, ref, label });
-      adminToast('Fichier ajouté : visible dans l\'espace du client.');
+      const blob = video ? file : await ccMedia.compressImage(file), id = ccMedia.newId(), titre = label || 'Preuve de distribution';
+      await ccServeur.envoyerMedia(id, blob, { ref, label: titre });
+      ccStore.get().medias.push({ id, type: blob.type, ref, label: titre });
+      adminToast('Preuve ajoutée. Le client la voit avec le lien de sa commande.');
     }catch(e){ adminToast(e.message); }
-    adminRenderMediaList();
   }
 }
 
-async function adminSendToClient(){
-  const ref = document.getElementById('media-ref-select').value;
-  const c = ref && ccStore.getCommandeByRef(ref);
-  if(!c){ adminToast('Choisissez une commande.'); return; }
-  if(!(await ccStore.updateCommandeStatut(ref, 'Réalisée'))) return;
-  const message = `Bonjour ${c.nom}, votre aumône ${ref} a été réalisée. Vos photos et vidéos sont dans votre espace : ${location.origin}/compte`;
-  const tel = String(c.contact || '').replace(/\D/g, '');
-  const mail = /@/.test(c.contact || '');
-  const lien = document.getElementById('send-link');
-  lien.href = mail ? `mailto:${encodeURIComponent(c.contact)}?subject=${encodeURIComponent('Votre aumône ' + ref)}&body=${encodeURIComponent(message)}` : `https://wa.me/${tel}?text=${encodeURIComponent(message)}`;
-  lien.textContent = mail ? 'Ouvrir l\'email à envoyer' : 'Ouvrir le message WhatsApp à envoyer';
-  lien.style.display = '';
-  adminToast('Statut passé à « Réalisée ». Il reste à envoyer le message.');
+/* ---------- Visiteurs ---------- */
+const adminDuree = (s) => s == null ? '' : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60 ? s % 60 + ' s' : ''}`;
+const ADMIN_APPAREILS = { telephone:'Téléphone', tablette:'Tablette', ordinateur:'Ordinateur' };
+const adminPaysNom = (c) => { try{ return new Intl.DisplayNames(['fr'], { type:'region' }).of(c); }catch(e){ return c; } };
+let adminVisitesJours = 30;
+
+async function adminRenderVisites(){
+  const boite = $id('visites');
+  $id('visites-periode').innerHTML = [7, 30, 90].map(j => `<button type="button" class="${j === adminVisitesJours ? 'active' : ''}" aria-pressed="${j === adminVisitesJours}" data-j="${j}">${j} jours</button>`).join('');
+  $id('visites-periode').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { adminVisitesJours = Number(b.dataset.j); adminRenderVisites(); }));
+  let d;
+  try{ d = await ccServeur.appel('GET', 'visites', null, { jours: adminVisitesJours }); }
+  catch(e){ boite.innerHTML = `<p class="vide">${adminEsc(e.message)}</p>`; return; }
+  const etapes = ['1 Page de commande', '2 Formule choisie', '3 Détails complets', '4 Commande créée', '5 Moyen de paiement choisi', '6 Envoi confirmé'].map(n => ({ nom: n.slice(2), n: (d.etapes.find(e => e.nom === n) || {}).n || 0 }));
+  const n = (x) => Number(x || 0).toLocaleString('fr-FR'), evol = d.avant.visites ? Math.round((d.total.visites / d.avant.visites - 1) * 100) : null;
+  const barres = (liste, texte) => { const max = Math.max(1, ...liste.map(x => x.n)); return liste.length ? `<ul class="vi-barres">${liste.map(x => `<li><span>${adminEsc(x.nom)}</span><i style="width:${Math.max(1, x.n / max * 100)}%"></i><b>${texte ? texte(x) : n(x.n)}</b></li>`).join('')}</ul>` : '<p class="vide">Pas encore de données.</p>'; };
+  const carte = (titre, sous, corps, large) => `<section class="admin-card${large ? ' vi-large' : ''}"><h2>${titre}</h2>${sous ? `<p class="card-sub">${sous}</p>` : ''}${corps}</section>`;
+  const jours = [], parJour = Object.fromEntries(d.parJour.map(x => [x.jour, x.n]));
+  for(let i = d.jours - 1; i >= 0; i--){ const t = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); jours.push({ jour: t, n: parJour[t] || 0 }); }
+  const max = Math.max(1, ...jours.map(x => x.n));
+  const graphe = `<div class="vi-graphe" role="img" aria-label="Visites par jour, maximum ${max}"><span class="vi-max">${n(max)}</span>${jours.map(x => `<div class="vi-jour" tabindex="0" data-info="${adminEsc(adminJour(x.jour))} : ${n(x.n)} visite${x.n > 1 ? 's' : ''}"><i style="height:${x.n / max * 100}%"></i></div>`).join('')}</div><p class="vi-axe"><span>${adminJour(jours[0].jour)}</span><span>${adminJour(jours[jours.length - 1].jour)}</span></p>`;
+  boite.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card"><span>Visites</span><b>${n(d.total.visites)}</b>${evol === null ? '' : `<small>${evol >= 0 ? '+' : ''}${evol}% par rapport aux ${d.jours} jours d'avant</small>`}</div>
+      <div class="kpi-card"><span>Pages vues</span><b>${n(d.total.vues)}</b></div>
+      <div class="kpi-card"><span>Boutons touchés</span><b>${n(d.total.clics)}</b></div>
+      <div class="kpi-card"><span>Visites qui confirment un paiement</span><b>${d.total.visites ? (etapes[5].n / d.total.visites * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : 0}%</b></div>
+    </div>
+    <div class="vi-grille">
+      ${carte('Visites par jour', '', graphe, true)}
+      ${carte('Parcours de commande', 'Nombre de visites qui atteignent chaque étape. La plus grosse chute montre où agir.', barres(etapes, x => `${n(x.n)}${etapes[0].n ? ` (${Math.round(x.n / etapes[0].n * 100)}%)` : ''}`))}
+      ${carte('Boutons les plus touchés', '', barres(d.clics.slice(0, 12).map(x => ({ nom: `${x.nom}, ${adminPageLabel(x.page)}`, n: x.n }))))}
+      ${carte('Pages', 'Le temps est la médiane passée sur la page.', d.pages.length ? `<div class="table-defile"><table class="data-table"><thead><tr><th>Page</th><th>Vues</th><th>Visites</th><th>Temps</th></tr></thead><tbody>${d.pages.map(p => `<tr><td>${adminEsc(adminPageLabel(p.nom))}</td><td>${n(p.vues)}</td><td>${n(p.n)}</td><td>${adminDuree(p.secondes)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="vide">Pas encore de données.</p>')}
+      ${carte('Messages d\'erreur vus', 'Ce qui bloque les visiteurs dans les formulaires.', barres(d.erreurs))}
+      ${carte('Provenance', '', barres(d.sources))}
+      ${carte('Budgets recherchés', '', barres(d.recherches))}
+      ${carte('Appareils', '', barres(d.appareils.map(x => ({ ...x, nom: ADMIN_APPAREILS[x.nom] || x.nom }))))}
+      ${carte('Pays', '', barres(d.pays.map(x => ({ ...x, nom: adminPaysNom(x.nom) }))))}
+    </div>`;
+  const lignes = (t, l) => `\n${t}\n${l.length ? l.join('\n') : 'Aucune donnée'}`;
+  const rapport = [`Rapport d'audience de CUISINE CARITATIVE, ${d.jours} derniers jours, au ${new Date().toLocaleDateString('fr-FR')}`,
+    `Visites : ${d.total.visites} (période d'avant : ${d.avant.visites}). Pages vues : ${d.total.vues}. Boutons touchés : ${d.total.clics}.`,
+    lignes('Parcours de commande (visites par étape)', etapes.map(x => `${x.nom} : ${x.n}`)),
+    lignes('Boutons touchés', d.clics.map(x => `${x.nom} (${adminPageLabel(x.page)}) : ${x.n} fois, ${x.visites} visites`)),
+    lignes('Pages', d.pages.map(x => `${adminPageLabel(x.nom)} : ${x.vues} vues, ${x.n} visites, ${adminDuree(x.secondes) || 'temps inconnu'}`)),
+    lignes("Messages d'erreur", d.erreurs.map(x => `${x.nom} (${adminPageLabel(x.page)}) : ${x.n}`)),
+    lignes('Budgets recherchés', d.recherches.map(x => `${x.nom} : ${x.n}`)),
+    lignes('Provenance', d.sources.map(x => `${x.nom} : ${x.n}`)), lignes('Appareils', d.appareils.map(x => `${x.nom} : ${x.n}`)), lignes('Pays', d.pays.map(x => `${adminPaysNom(x.nom)} : ${x.n}`))].join('\n');
+  $id('visites-copier').onclick = async () => { try{ await navigator.clipboard.writeText(rapport); adminToast('Rapport copié. Collez-le à votre agent Product Manager.'); }catch(e){ ccDownloadText('rapport-visites.txt', rapport); } };
+  $id('visites-fichier').onclick = () => ccDownloadText(`rapport-visites-${ccLocalDateString(new Date())}.txt`, rapport);
 }
 
 /* ---------- Avis clients ---------- */
@@ -401,6 +531,9 @@ function adminRenderAgendaList(){
 /* ---------- Paramètres ---------- */
 function adminRenderSettings(){
   document.getElementById('set-whatsapp').value = ccStore.getSettings().whatsapp_paiement || '';
+  const auto = ccStore.get()._whatsapp_auto;
+  $id('auto-etat').textContent = auto ? 'Activés : le client reçoit un message à chaque changement de statut.' : 'Pas encore activés : à chaque changement de statut, le message est prêt et vous appuyez sur « Envoyer sur WhatsApp ».';
+  $id('auto-aide').hidden = !!auto;
   const p = ccStore.getPaiement();
   $id('set-frais').value = p.frais;
   ['mtn', 'moov'].forEach(m => { $id(`set-${m}-code`).value = p[m].code; $id(`set-${m}-numero`).value = p[m].numero; });

@@ -39,6 +39,10 @@ function compteInitAcces(){
   document.getElementById('tab-register').addEventListener('click', () => montrer('register'));
   brancher(formulaires.login, 'login-error', 'connexion-donateur', () => ({ contact: v('li-contact'), motdepasse: v('li-pass') }));
   brancher(formulaires.register, 'register-error', 'inscription', () => ({ nom: v('re-nom'), contact: v('re-contact'), motdepasse: v('re-pass'), consentement: accord.checked }));
+  let connu = {};
+  try{ connu = JSON.parse(localStorage.getItem('cc_moi')) || {}; }catch(e){}
+  if(connu.nom) document.getElementById('re-nom').value = connu.nom;
+  if(connu.contact) ['re-contact', 'li-contact'].forEach(id => { document.getElementById(id).value = connu.contact; });
   if(ccServeur.mesDons().length){
     montrer('register');
     const info = document.getElementById('dons-en-attente');

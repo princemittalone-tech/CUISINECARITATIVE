@@ -4,6 +4,9 @@
    Variables à définir dans Vercel, jamais dans le code :
    - DATABASE_URL   : ajoutée par l'intégration Neon
    - ADMIN_PASSWORD : mot de passe du gérant, 12 caractères minimum
+   Facultatif, pour les messages WhatsApp automatiques (API de Meta) :
+   - WHATSAPP_TOKEN, WHATSAPP_PHONE_ID : clé d'accès et identifiant du numéro
+   - WHATSAPP_MODELE : nom du modèle approuvé (« statut_commande » par défaut)
    ============================================================ */
 const crypto = require('crypto');
 const { promisify } = require('util');
@@ -34,6 +37,9 @@ function base(){
       CREATE INDEX IF NOT EXISTS ${T}_essais_i ON ${T}_essais (qui, quand);
       CREATE INDEX IF NOT EXISTS ${T}_dons_compte ON ${T}_dons (compte);
       ALTER TABLE ${T}_comptes ADD COLUMN IF NOT EXISTS consentement timestamptz;
+      ALTER TABLE ${T}_comptes ADD COLUMN IF NOT EXISTS whatsapp text;
+      CREATE TABLE IF NOT EXISTS ${T}_visites (id bigserial PRIMARY KEY, quand timestamptz NOT NULL DEFAULT now(), visite text NOT NULL, type text NOT NULL, page text NOT NULL, cible text, valeur int, source text, appareil text, pays text);
+      CREATE INDEX IF NOT EXISTS ${T}_visites_quand ON ${T}_visites (quand);
     `).catch(e => { pret = null; throw e; });
   }
   return pret;
@@ -118,7 +124,40 @@ function placesDuJour(jour, regles){
   const dans = (Date.parse(jour) - Date.parse(new Date().toISOString().slice(0, 10))) / 864e5;
   return dans < 3 || dans > 60 || new Date(jour).getUTCDay() === 0 ? 0 : 4;
 }
-const donPublic = (r) => ({ ...r.data, ref: r.ref, type: r.type, statut: r.statut, creeLe: r.cree.toISOString().slice(0, 10) });
+const donGerant = (r) => ({ ...r.data, ref: r.ref, type: r.type, statut: r.statut, creeLe: r.cree.toISOString().slice(0, 10) });
+const donPublic = (r) => { const { messages, ...d } = donGerant(r); return d; };
+function telephone(v){
+  const d = txt(v, 40).replace(/[\s().+-]/g, '').replace(/^00/, '');
+  return /^\d{8,15}$/.test(d) ? d : '';
+}
+
+/* ---------- Messages WhatsApp au client ---------- */
+const ANNONCES = {
+  'Confirmée': 'paiement reçu, commande confirmée', 'Confirmé': 'paiement reçu, contribution confirmée',
+  'En préparation': 'repas en préparation', 'Réalisée': 'distribution réalisée',
+};
+async function annonce(req, d){
+  const [{ n }] = await q(`SELECT count(*)::int n FROM ${T}_medias WHERE ref=$1`, [d.ref]);
+  const hote = `https://${String(req.headers.host || '').replace(/[^\w.:-]/g, '')}`;
+  return {
+    statut: ANNONCES[d.statut] + (d.statut === 'Réalisée' ? (n ? ', vos preuves sont en ligne' : ', vos preuves arrivent bientôt') : ''),
+    lien: d.data.cle ? `${hote}/suivi#${d.data.cle}.${d.ref}` : `${hote}/compte`,
+  };
+}
+const whatsappPret = () => !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID);
+// Hors conversation ouverte par le client, Meta n'accepte que des modèles approuvés
+async function envoyerWhatsApp(vers, valeurs){
+  const r = await fetch(`https://graph.facebook.com/v26.0/${encodeURIComponent(process.env.WHATSAPP_PHONE_ID)}/messages`, {
+    method: 'POST', signal: AbortSignal.timeout(8000),
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp', recipient_type: 'individual', to: vers, type: 'template',
+      template: { name: process.env.WHATSAPP_MODELE || 'statut_commande', language: { code: 'fr' }, components: [{ type: 'body', parameters: valeurs.map(text => ({ type: 'text', text })) }] },
+    }),
+  });
+  if(!r.ok) throw new Error(((await r.json().catch(() => ({}))).error || {}).message || `WhatsApp a répondu ${r.status}`);
+}
+const noterMessage = (ref, m) => q(`UPDATE ${T}_dons SET data = jsonb_set(data, '{messages}', COALESCE(data->'messages', '[]'::jsonb) || $2::jsonb) WHERE ref=$1`, [ref, JSON.stringify([{ ...m, quand: new Date().toISOString() }])]);
 
 async function rattacher(compte, cles){
   if(!Array.isArray(cles)) return;
@@ -148,9 +187,10 @@ const actions = {
     await limite(req, 'don', 12, 60);
     const b = await json(req), contenu = await lireContenu(), compte = lireJeton(req, 'donateur');
     // Client connecté : son nom et son contact viennent de son espace, on ne les redemande pas
-    const [moi] = compte ? await q(`SELECT nom, contact FROM ${T}_comptes WHERE id=$1`, [compte]) : [];
-    const nom = txt(b.nom, 80) || (moi ? moi.nom : ''), contact = txt(b.contact, 120) || (moi ? moi.contact : ''), pays = txt(b.pays, 60);
-    if(!nom || !contact) throw new Refus(400, 'Nom et contact requis.');
+    const [moi] = compte ? await q(`SELECT nom, contact, whatsapp FROM ${T}_comptes WHERE id=$1`, [compte]) : [];
+    const nom = txt(b.nom, 80) || (moi ? moi.nom : ''), contact = telephone(b.contact) || (moi ? moi.whatsapp || telephone(moi.contact) : ''), pays = txt(b.pays, 60);
+    if(!nom) throw new Refus(400, 'Indiquez votre nom.');
+    if(!contact) throw new Refus(400, "Indiquez votre numéro WhatsApp avec l'indicatif du pays.");
     if(!pays) throw new Refus(400, 'Indiquez le pays depuis lequel vous commandez.');
     let type, data, jour = null, statut;
     if(b.type === 'heure'){
@@ -165,11 +205,12 @@ const actions = {
       if(((await joursPris())[jour] || 0) >= cap) throw new Refus(409, 'Cette date vient d\'être complétée. Choisissez un autre jour.');
       const formule = (contenu.packages || []).find(p => p.nom === b.package);
       const prix = formule && formule.categorie !== 'surmesure' ? formule.prix : Math.round(Number(b.prix));
-      data = { nom, contact, pays, package: txt(b.package, 120), prix: prix > 0 && prix < 1e9 ? prix : 0, date: jour, occasion: txt(b.occasion, 80), message: txt(b.message, 1000), canal: b.canal === 'email' ? 'email' : 'whatsapp', beneficiaires: formule ? Number(formule.beneficiaires) || 0 : Math.max(0, Math.min(1e5, Number(b.beneficiaires) || 0)) };
+      data = { nom, contact, pays, package: txt(b.package, 120), prix: prix > 0 && prix < 1e9 ? prix : 0, date: jour, occasion: txt(b.occasion, 80), message: txt(b.message, 1000), beneficiaires: formule ? Number(formule.beneficiaires) || 0 : Math.max(0, Math.min(1e5, Number(b.beneficiaires) || 0)) };
     }
     // La clé ouvre la page de la commande : elle figure dans le lien envoyé sur WhatsApp
     const cle = crypto.randomBytes(18).toString('base64url');
     data.cle = cle;
+    if(moi && telephone(b.contact)) await q(`UPDATE ${T}_comptes SET whatsapp=$2 WHERE id=$1`, [compte, contact]);
     for(let i = 0; i < 6; i++){
       const ref = (type === 'heure' ? 'CCH-' : 'CC-') + crypto.randomInt(100000, 1000000);
       const r = await q(`INSERT INTO ${T}_dons (ref, type, data, statut, jour, cle, compte) VALUES ($1,$2,$3,$4,$5,$6,(SELECT id FROM ${T}_comptes WHERE id=$7)) ON CONFLICT DO NOTHING RETURNING *`, [ref, type, data, statut, jour, sha(cle), compte]);
@@ -181,7 +222,15 @@ const actions = {
   // Page d'une commande : il faut sa clé secrète (lien WhatsApp), ou être son propriétaire connecté, ou le gérant
   'POST commande': async (req) => {
     await limite(req, 'commande', 60, 15);
-    return donPublic(await commandeAutorisee(req, await json(req)));
+    const d = await commandeAutorisee(req, await json(req));
+    return { ...donPublic(d), medias: await q(`SELECT id, type, label FROM ${T}_medias WHERE ref=$1 ORDER BY cree`, [d.ref]) };
+  },
+  // Une preuve, ouverte depuis le lien secret de la commande
+  'POST preuve': async (req, res) => {
+    const b = await json(req), d = await commandeAutorisee(req, b);
+    const [m] = await q(`SELECT type, octets FROM ${T}_medias WHERE id=$1 AND ref=$2`, [txt(b.id, 60), d.ref]);
+    if(!m) throw new Refus(404, 'Introuvable.');
+    res.setHeader('Content-Type', m.type); res.statusCode = 200; res.end(m.octets);
   },
   // Le client déclare son envoi. Ce n'est pas une preuve : le gérant vérifie avant de confirmer.
   'POST paiement': async (req) => {
@@ -199,8 +248,8 @@ const actions = {
   /* Espace client */
   'GET moi': async (req) => {
     const id = lireJeton(req, 'donateur');
-    const [c] = id ? await q(`SELECT nom, contact, (SELECT data->>'pays' FROM ${T}_dons WHERE compte=c.id AND data ? 'pays' ORDER BY cree DESC LIMIT 1) pays FROM ${T}_comptes c WHERE id=$1`, [id]) : [];
-    return c ? { connecte: true, ...c } : { connecte: false };
+    const [c] = id ? await q(`SELECT nom, contact, whatsapp, (SELECT data->>'pays' FROM ${T}_dons WHERE compte=c.id AND data ? 'pays' ORDER BY cree DESC LIMIT 1) pays FROM ${T}_comptes c WHERE id=$1`, [id]) : [];
+    return c ? { connecte: true, ...c, whatsapp: c.whatsapp || telephone(c.contact) } : { connecte: false };
   },
   'POST inscription': async (req, res) => {
     await limite(req, 'compte', 10, 60);
@@ -281,7 +330,7 @@ const actions = {
     gerant(req);
     const dons = await q(`SELECT * FROM ${T}_dons ORDER BY cree DESC LIMIT 2000`);
     return {
-      contenu: await lireContenu(), pris: await joursPris(), dons: dons.map(donPublic),
+      contenu: await lireContenu(), pris: await joursPris(), dons: dons.map(donGerant), whatsappAuto: whatsappPret(),
       medias: await q(`SELECT id, type, ref, label FROM ${T}_medias WHERE ref IS NOT NULL ORDER BY cree`),
       avis: await q(`SELECT id, nom, ref, note, texte, publie FROM ${T}_avis ORDER BY cree DESC`),
     };
@@ -295,16 +344,67 @@ const actions = {
   },
   'PUT statut': async (req) => {
     gerant(req);
-    const b = await json(req), [d] = await q(`SELECT type FROM ${T}_dons WHERE ref=$1`, [txt(b.ref, 20)]);
+    const b = await json(req), [avant] = await q(`SELECT type, statut FROM ${T}_dons WHERE ref=$1`, [txt(b.ref, 20)]);
+    if(!avant) throw new Refus(404, 'Aumône introuvable.');
+    if(!STATUTS[avant.type].includes(b.statut)) throw new Refus(400, 'Statut inconnu.');
+    // Le client n'est prévenu que si le statut change vraiment, une seule fois même en cas de double appui
+    const [d] = await q(`UPDATE ${T}_dons SET statut=$2 WHERE ref=$1 AND statut<>$2 RETURNING *`, [b.ref, b.statut]);
+    if(!d || !ANNONCES[b.statut]) return { ok: true, message: null };
+    const m = await annonce(req, d), vers = telephone(d.data.contact);
+    if(whatsappPret() && vers){
+      try{
+        await envoyerWhatsApp(vers, [d.data.nom, d.ref, m.statut, m.lien]);
+        await noterMessage(d.ref, { statut: d.statut, mode: 'auto' });
+        return { ok: true, message: { ...m, etat: 'envoye' } };
+      }catch(e){
+        console.error('WhatsApp', e.message);
+        return { ok: true, message: { ...m, etat: 'echec', erreur: txt(e.message, 200) } };
+      }
+    }
+    return { ok: true, message: { ...m, etat: 'manuel' } };
+  },
+  'POST prevenu': async (req) => {
+    gerant(req);
+    const b = await json(req), [d] = await q(`SELECT ref, statut FROM ${T}_dons WHERE ref=$1`, [txt(b.ref, 20)]);
     if(!d) throw new Refus(404, 'Aumône introuvable.');
-    if(!STATUTS[d.type].includes(b.statut)) throw new Refus(400, 'Statut inconnu.');
-    await q(`UPDATE ${T}_dons SET statut=$2 WHERE ref=$1`, [b.ref, b.statut]);
+    await noterMessage(d.ref, { statut: d.statut, mode: 'manuel' });
     return { ok: true };
   },
   'PUT avis': async (req) => {
     gerant(req); const b = await json(req);
     await q(`UPDATE ${T}_avis SET publie=$2 WHERE id=$1`, [Number(b.id) || 0, !!b.publie]);
     return { ok: true };
+  },
+  /* Mesure d'audience : sans cookie, sans adresse IP, sans nom ni numéro */
+  'POST trace': async (req) => {
+    if(/bot|crawl|spider|preview|headless|lighthouse/i.test(req.headers['user-agent'] || '') && !process.env.TRACE_ESSAI) return { ok: true };
+    await limite(req, 'trace', 240, 15);
+    const b = await json(req), visite = txt(b.visite, 24);
+    if(!/^[a-z0-9]{8,24}$/.test(visite) || !Array.isArray(b.faits)) throw new Refus(400, 'Mesure illisible.');
+    const appareil = ['telephone', 'tablette', 'ordinateur'].includes(b.appareil) ? b.appareil : null, pays = txt(req.headers['x-vercel-ip-country'], 2) || null;
+    const faits = b.faits.slice(0, 40).filter(f => f && ['vue', 'clic', 'etape', 'erreur', 'recherche', 'duree'].includes(f.t));
+    for(const f of faits) await q(`INSERT INTO ${T}_visites (visite, type, page, cible, valeur, source, appareil, pays) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [visite, f.t, txt(f.p, 40), txt(f.c, 80) || null, Number.isFinite(f.v) ? Math.max(0, Math.min(1e8, Math.round(f.v))) : null, txt(b.source, 60) || null, appareil, pays]);
+    return { ok: true };
+  },
+  'GET visites': async (req) => {
+    gerant(req);
+    await q(`DELETE FROM ${T}_visites WHERE quand < now() - interval '13 months'`);
+    const jours = [7, 30, 90].includes(Number(req.query.jours)) ? Number(req.query.jours) : 30;
+    const d = `quand > now() - interval '${jours} days'`, V = `${T}_visites`;
+    const par = (col, n) => q(`SELECT ${col} nom, count(DISTINCT visite)::int n FROM ${V} WHERE ${d} AND type='vue' AND ${col} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT ${n}`);
+    const [[total], [avant], parJour, pages, clics, etapes, erreurs, recherches, sources, appareils, pays] = await Promise.all([
+      q(`SELECT count(DISTINCT visite)::int visites, count(*) FILTER (WHERE type='vue')::int vues, count(*) FILTER (WHERE type='clic')::int clics FROM ${V} WHERE ${d}`),
+      q(`SELECT count(DISTINCT visite)::int visites FROM ${V} WHERE quand > now() - interval '${jours * 2} days' AND quand <= now() - interval '${jours} days'`),
+      q(`SELECT to_char(quand, 'YYYY-MM-DD') jour, count(DISTINCT visite)::int n FROM ${V} WHERE ${d} GROUP BY 1 ORDER BY 1`),
+      q(`SELECT page nom, count(*) FILTER (WHERE type='vue')::int vues, count(DISTINCT visite)::int n, round(percentile_cont(0.5) WITHIN GROUP (ORDER BY valeur) FILTER (WHERE type='duree'))::int secondes FROM ${V} WHERE ${d} GROUP BY 1 ORDER BY 2 DESC LIMIT 20`),
+      q(`SELECT cible nom, page, count(*)::int n, count(DISTINCT visite)::int visites FROM ${V} WHERE ${d} AND type='clic' AND cible IS NOT NULL GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 40`),
+      q(`SELECT cible nom, count(DISTINCT visite)::int n FROM ${V} WHERE ${d} AND type='etape' GROUP BY 1`),
+      q(`SELECT cible nom, page, count(*)::int n FROM ${V} WHERE ${d} AND type='erreur' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 15`),
+      q(`SELECT cible nom, count(*)::int n, round(avg(valeur))::int moyenne FROM ${V} WHERE ${d} AND type='recherche' GROUP BY 1 ORDER BY 2 DESC LIMIT 15`),
+      par('source', 10), par('appareil', 3), par('pays', 10),
+    ]);
+    return { jours, total, avant, parJour, pages, clics, etapes, erreurs, recherches, sources, appareils, pays };
   },
   'POST reinitialiser': async (req) => {
     gerant(req);

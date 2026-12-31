@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPackageGrid('home-pkg-grid', { featuredOnly:true, limit:3 });
   renderTestimonials('home-testi-grid', 3);
   renderHomeCagnotte();
+  ccReprise();
   ccServeur.actualiser();
 });
 
@@ -46,8 +47,8 @@ function initCompactNav(){
   const base = enCompte ? '../' : '';
 
   nav.innerHTML = `
-    <li class="nav-item"><a href="${base}index.html" class="nav-link ${enCompte ? '' : isActive(['index.html'])}">Accueil</a></li>
-    <li class="nav-item"><a href="${base}packages.html" class="nav-link ${isActive(['packages.html'])}">Nos formules</a></li>
+    <li class="nav-item nav-double"><a href="${base}index.html" class="nav-link ${enCompte ? '' : isActive(['index.html'])}">Accueil</a></li>
+    <li class="nav-item nav-double"><a href="${base}packages.html" class="nav-link ${isActive(['packages.html'])}">Nos formules</a></li>
     <li class="nav-item has-menu">
       <button type="button" class="nav-trigger" aria-expanded="false">
         <span>Aumône</span>
@@ -58,7 +59,7 @@ function initCompactNav(){
         <li><a href="${base}heure-de-salaire.html">1h de mon salaire</a></li>
         <li><a href="${base}comment-ca-marche.html">Comment ça marche</a></li>
         <li><a href="${base}organisations.html">Entreprises</a></li>
-        <li><a href="${base}suivi.html">Suivre ma commande</a></li>
+        <li class="nav-double"><a href="${base}suivi.html">Suivre ma commande</a></li>
       </ul>
     </li>
     <li class="nav-item has-menu">
@@ -69,7 +70,7 @@ function initCompactNav(){
       <ul class="nav-submenu">
         <li><a href="${base}galerie.html">Nos actions</a></li>
         <li><a href="${base}blog.html">Blog</a></li>
-        <li><a href="${base}avis.html">Avis</a></li>
+        ${ccStore.getAvis(true).length ? `<li><a href="${base}avis.html">Avis</a></li>` : ''}
       </ul>
     </li>
     <li class="nav-item has-menu">
@@ -82,7 +83,7 @@ function initCompactNav(){
         <li><a href="${base}contact.html">Contact</a></li>
       </ul>
     </li>
-    <li class="nav-item nav-item-mobile"><a href="${base}compte/index.html" class="nav-link ${enCompte ? 'active' : ''}">Mon espace</a></li>
+    <li class="nav-item nav-item-mobile nav-double"><a href="${base}compte/index.html" class="nav-link ${enCompte ? 'active' : ''}">Mon espace</a></li>
   `;
 
   nav.querySelectorAll('.nav-submenu a').forEach(a => {
@@ -235,7 +236,7 @@ function ccPackageCardHtml(p){
   feats.push('Preuve photo incluse');
   const surMesure = p.categorie === 'surmesure';
   return `
-    <article class="pkg-card" data-category="${p.categorie}">
+    <article class="pkg-card" data-category="${p.categorie}" data-prix="${p.prix}">
       <div class="pkg-photo" ${ccPhotoFormule(p)}>${p.tag ? `<span class="pkg-tag">${p.tag}</span>` : ''}</div>
       <div class="pkg-body">
         <h3>${p.nom}</h3>
@@ -286,15 +287,36 @@ function renderTestimonials(containerId, limit){
     </div>`).join('');
 }
 
+// Catégorie et budget ensemble ; la formule sur mesure reste proposée dès son minimum
+function ccFiltrerFormules(){
+  const filtre = document.querySelector('.filter-chip.active')?.getAttribute('data-filter') || 'all';
+  const max = Number(document.getElementById('budget-input')?.value) || 0;
+  let vues = 0;
+  document.querySelectorAll('[data-category]').forEach(carte => {
+    const ok = (filtre === 'all' || carte.getAttribute('data-category') === filtre) && (!max || Number(carte.dataset.prix) <= max);
+    carte.style.display = ok ? '' : 'none';
+    if(ok) vues++;
+  });
+  const dit = document.getElementById('budget-result');
+  if(dit) dit.innerHTML = !max ? '' : vues ? `${vues} formule${vues > 1 ? 's' : ''} dans votre budget, avant les frais de retrait.` : 'Aucune formule à ce prix. <a class="lien" href="heure-de-salaire.html">Donnez plutôt une heure de votre salaire</a>, dès le montant de votre choix.';
+}
+
+// Une commande faite sur cet appareil attend son paiement : on propose de la reprendre
+async function ccReprise(){
+  const box = document.getElementById('reprise'), d = ccServeur.mesDons()[0];
+  if(!box || !d) return;
+  try{
+    const c = await ccServeur.appel('POST', 'commande', { ref: d.ref, cle: d.cle });
+    if(!['Reçue', 'Reçu'].includes(c.statut) || c.paiementDeclare) return;
+    box.innerHTML = `<div class="container reprise"><p><b>Votre commande ${c.ref} attend son paiement.</b></p><a class="btn btn-accent btn-sm" href="suivi.html#${d.cle}.${d.ref}">Reprendre le paiement</a></div>`;
+    box.hidden = false;
+  }catch(e){}
+}
+
 function initFilters(){
   const chips = document.querySelectorAll('.filter-chip[data-filter]');
   if(!chips.length) return;
-  const appliquer = () => {
-    const filter = document.querySelector('.filter-chip.active')?.getAttribute('data-filter') || 'all';
-    document.querySelectorAll('[data-category]').forEach(card => {
-      card.style.display = (filter === 'all' || card.getAttribute('data-category') === filter) ? '' : 'none';
-    });
-  };
+  const appliquer = ccFiltrerFormules;
   chips.forEach(chip => {
     chip.onclick = () => {
       chips.forEach(c => c.classList.toggle('active', c === chip));
@@ -348,7 +370,7 @@ function initHourlyDonationFlow(){
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const err = document.getElementById('hw-error');
-    const erreur = (t, champ) => { err.textContent = t; if(champ) champ.focus(); };
+    const erreur = (t, champ) => { err.textContent = t; ccMesure.erreur(t); if(champ) champ.focus(); };
     erreur('');
     if(!(heure.montant > 0)) return erreur('Indiquez votre revenu horaire.', libre);
     const cg = heure.cagnotteId && ccStore.getCagnotteById(heure.cagnotteId);
@@ -385,6 +407,7 @@ const orderOccasionDe = { deuil:'Deuil / funérailles', religieux:'Ramadan / Tab
 function initOrderWizard(){
   const wizard = document.getElementById('order-wizard');
   if(!wizard) return;
+  ccMesure.etape('1 Page de commande');
   const form = document.getElementById('order-form');
   renderOrderPackageChoices();
   const voulue = new URLSearchParams(location.search).get('package');
@@ -413,7 +436,7 @@ function initOrderCalendar(){
   if(orderState.date && !montrees.includes(orderState.date)) montrees.push(orderState.date);
   dates.innerHTML = montrees.map(iso => {
     const d = new Date(iso + 'T00:00:00'), f = (o) => d.toLocaleDateString('fr-FR', o);
-    return `<button type="button" class="date-choix" data-date="${iso}" aria-pressed="${iso === orderState.date}"><small>${f({ weekday:'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${f({ month:'short' }).replace('.', '')}</small></button>`;
+    return `<button type="button" class="date-choix" data-mesure="Date proposée" data-date="${iso}" aria-pressed="${iso === orderState.date}"><small>${f({ weekday:'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${f({ month:'short' }).replace('.', '')}</small></button>`;
   }).join('') || '<p class="hint">Aucune date ouverte pour le moment. Écrivez-nous sur WhatsApp.</p>';
   const choisir = (iso) => { orderState.date = iso; orderErreur(''); initOrderCalendar(); renderOrderAside(); };
   dates.querySelectorAll('[data-date]').forEach(b => b.addEventListener('click', () => choisir(b.getAttribute('data-date'))));
@@ -435,6 +458,7 @@ function renderOrderPackageChoices(){
 // Choisir une formule suffit : on passe aussitôt à la suite
 function choisirFormule(nom, directe){
   orderState.package = nom;
+  ccMesure.etape('2 Formule choisie');
   const p = orderFormule(), budget = document.getElementById('order-budget'), surMesure = p.categorie === 'surmesure';
   orderState.packagePrice = p.prix;
   budget.closest('.field').hidden = !surMesure;
@@ -451,6 +475,8 @@ const orderOccasion = () => (document.querySelector('input[name="occasion"]:chec
 function orderErreur(texte, champ){
   const box = document.getElementById('order-error');
   box.textContent = texte;
+  ccMesure.erreur(texte);
+  if(champ) champ.addEventListener('input', () => { box.textContent = ''; }, { once: true });
   if(texte) (champ || box).scrollIntoView({ block: 'center' });
   if(champ) champ.focus({ preventScroll: true });
 }
@@ -501,13 +527,15 @@ async function submitOrder(e){
   if(!orderState.date) return orderErreur('Choisissez une date.', document.querySelector('.date-choix'));
   const qui = ccClient.lire(orderErreur);
   if(!qui) return;
+  ccMesure.etape('3 Détails complets');
   const c = await ccEnregistrer({
     type: 'don', package: p.nom, prix: orderState.packagePrice, beneficiaires: p.beneficiaires || 0, date: orderState.date, occasion: orderOccasion(),
-    message: document.getElementById('order-message').value.trim(), canal: qui.contact.includes('@') ? 'email' : 'whatsapp', ...qui,
+    message: document.getElementById('order-message').value.trim(), ...qui,
   }, document.getElementById('order-next'), orderErreur);
   if(!c) return;
   orderState.ref = c.ref; orderState.packagePrice = c.prix;
   allerEtape(3);
+  ccMesure.etape('4 Commande créée');
   document.getElementById('order-aside').hidden = true;
   ccPaiement(document.getElementById('panel-3'), c);
 }

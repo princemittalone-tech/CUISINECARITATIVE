@@ -6,7 +6,7 @@
 <title>Paramètres | Gestion Cuisine Caritative</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/img/favicon.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231e">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231f">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -36,6 +36,20 @@
     </div>
 
     <div class="admin-card" style="max-width:640px;">
+      <h3>Messages WhatsApp automatiques</h3>
+      <p id="auto-etat"></p>
+      <details id="auto-aide" class="plus">
+        <summary>Comment les activer</summary>
+        <p>WhatsApp n'autorise l'envoi automatique qu'avec un compte WhatsApp Business relié à Meta. Meta facture ces messages.</p>
+        <ol class="liste-num">
+          <li>Dans Meta Business, créez une application avec WhatsApp et reliez-y votre numéro.</li>
+          <li>Créez un modèle « Utilitaire » en français, nommé <b>statut_commande</b>, avec ce texte :<br><q>Bonjour {{1}}, voici des nouvelles de votre aumône. Numéro de suivi de commande : {{2}}. Statut : {{3}}. Voir la commande et les preuves : {{4}} Merci pour votre confiance.</q></li>
+          <li>Dans Vercel, ajoutez <b>WHATSAPP_TOKEN</b> et <b>WHATSAPP_PHONE_ID</b>, puis redéployez le site.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="admin-card" style="max-width:640px;">
       <h3>Mot de passe oublié par un client</h3>
       <p class="card-sub">Vérifiez d'abord que la demande vient bien de lui, par exemple depuis son numéro WhatsApp.</p>
       <div class="field">
@@ -47,9 +61,9 @@
     </div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231e"></script>
-<script src="../assets/js/serveur.js?v=20261231e"></script>
-<script src="../assets/js/admin.js?v=20261231e"></script>
+<script src="../assets/js/store.js?v=20261231f"></script>
+<script src="../assets/js/serveur.js?v=20261231f"></script>
+<script src="../assets/js/admin.js?v=20261231f"></script>
 <script>
 adminOuvrir(() => {
 adminRenderShell('parametres.html', 'Paramètres', 'Configurez comment les clients vous paient.');

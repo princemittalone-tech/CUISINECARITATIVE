@@ -37,3 +37,15 @@ ses reçus et ses photos. Mot de passe oublié : le gérant en crée un nouveau 
 - « Confirmer l'envoi via WhatsApp » est une déclaration du client, pas une preuve. La commande passe à « Paiement à vérifier » : contrôlez la réception sur votre téléphone, puis appuyez sur « Paiement reçu, confirmer ».
 - Le message WhatsApp contient le lien `/suivi#<clé>.<numéro>`. La clé secrète est obligatoire : le numéro de suivi seul n'ouvre rien.
 - Vocabulaire : on écrit « aumône » partout sur le site, jamais « don ». Les noms internes (tables, actions, identifiants) gardent `don`.
+
+## Messages WhatsApp au client
+
+- À chaque changement de statut, le client reçoit son numéro de suivi, le statut et le lien de sa commande (statut, preuves, espace).
+- Sans configuration, le message s'ouvre déjà écrit : le gérant appuie sur « Envoyer sur WhatsApp ».
+- Envoi automatique : compte WhatsApp Business relié à Meta, modèle utilitaire approuvé `statut_commande` en français (texte dans Paramètres), puis `WHATSAPP_TOKEN` et `WHATSAPP_PHONE_ID` dans Vercel. Ne jamais les écrire dans ce dépôt, qui est public.
+
+## Visiteurs
+
+- `assets/js/mesure.js` compte les pages, les boutons, les étapes de commande et les erreurs. Ni cookie, ni adresse IP, ni nom, ni numéro. Le gérant et les navigateurs qui refusent le suivi ne sont pas comptés.
+- Pour nommer un bouton dans les données : `data-mesure="Nom clair"`.
+- « Copier le rapport » donne un texte à coller à l'agent Product Manager.

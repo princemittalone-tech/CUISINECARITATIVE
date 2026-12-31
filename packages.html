@@ -16,7 +16,7 @@
 <meta name="robots" content="index, follow">
 <meta name="description" content="Catalogue des formules d'aumône Cuisine Caritative : panier repas, aide durable, aumône funérailles, occasions religieuses et formule sur-mesure.">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261231e">
+<link rel="stylesheet" href="assets/css/style.css?v=20261231f">
 </head>
 <body>
   <header class="site-header">
@@ -46,40 +46,21 @@
   </header>
 
 
-<section class="hero">
+<section class="formules-page">
   <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Nos packages</span>
-      <h1>Choisissez une formule, ou laissez-nous calculer la vôtre</h1>
-      <p class="lede">Chaque formule indique le nombre de bénéficiaires, le contenu et le délai de réalisation. Vous pouvez aussi entrer un budget libre pour une proposition sur-mesure.</p>
-    </div>
-  </div>
-</section>
-
-<section class="bg-white section-tight">
-  <div class="container">
-    <div class="calc-panel" style="margin-bottom:56px;">
-      <h3>Quel est votre budget ?</h3>
-      <p>Indiquez un montant : nous vous suggérons la formule la plus adaptée.</p>
-      <div class="field-row" style="align-items:end;">
-        <div class="field" style="margin-bottom:0;">
-          <label for="budget-input">Votre budget (FCFA)</label>
-          <input type="number" id="budget-input" placeholder="Ex : 50000" min="0" step="1000">
-        </div>
-        <button class="btn btn-bleu" id="budget-btn" type="button" style="height:52px;">Voir les formules adaptées</button>
+    <h1>Choisissez votre formule</h1>
+    <div class="formules-outils">
+      <div class="filters-bar">
+        <button type="button" class="filter-chip active" data-filter="all">Toutes</button>
+        <button type="button" class="filter-chip" data-filter="enfance">Repas pour enfants</button>
+        <button type="button" class="filter-chip" data-filter="famille">Vivres pour une famille</button>
+        <button type="button" class="filter-chip" data-filter="deuil">Funérailles</button>
+        <button type="button" class="filter-chip" data-filter="religieux">Ramadan et Tabaski</button>
+        <button type="button" class="filter-chip" data-filter="surmesure">Sur mesure</button>
       </div>
-      <p id="budget-result" role="status" style="margin:16px 0 0;"></p>
+      <label class="budget-filtre" for="budget-input">Budget maximum <span><input type="number" id="budget-input" inputmode="numeric" min="0" step="1000" placeholder="50000"> FCFA</span></label>
     </div>
-
-    <div class="filters-bar">
-      <button class="filter-chip active" data-filter="all">Toutes les formules</button>
-      <button class="filter-chip" data-filter="enfance">Panier repas / enfance</button>
-      <button class="filter-chip" data-filter="famille">Aide durable / famille</button>
-      <button class="filter-chip" data-filter="deuil">Aumône funérailles</button>
-      <button class="filter-chip" data-filter="religieux">Occasions religieuses</button>
-      <button class="filter-chip" data-filter="surmesure">Sur-mesure</button>
-    </div>
-
+    <p id="budget-result" class="hint" role="status"></p>
     <div class="pkg-grid" id="pkg-grid">
       <p class="hint">Chargement des formules</p>
     </div>
@@ -98,31 +79,7 @@
   </div>
 </section>
 
-<script>
-document.getElementById('budget-btn').addEventListener('click', () => {
-  const val = parseFloat(document.getElementById('budget-input').value) || 0;
-  const result = document.getElementById('budget-result');
-  if(val <= 0){ result.textContent = "Indiquez un montant pour voir une suggestion."; return; }
-  if(val < 20000){
-    result.innerHTML = `Avec <b>${val.toLocaleString('fr-FR')} FCFA</b>, nous vous conseillons de <a href="heure-de-salaire.html">contribuer à une cagnotte en cours</a> ou d'attendre un budget légèrement supérieur pour un panier repas.`;
-  } else if(val < 55000){
-    result.innerHTML = `Avec <b>${val.toLocaleString('fr-FR')} FCFA</b>, vous pouvez financer un <a href="commande.html?package=Panier%20repas%20x50%20enfants&prix=${val}">panier repas pour environ 50 enfants</a>.`;
-  } else if(val < 100000){
-    result.innerHTML = `Avec <b>${val.toLocaleString('fr-FR')} FCFA</b>, une <a href="commande.html?package=Aumône%20funérailles&prix=${val}">aumône funérailles</a> ou un <a href="commande.html?package=Panier%20repas%20x100%20enfants&prix=${val}">panier repas x100</a> sont accessibles.`;
-  } else {
-    result.innerHTML = `Avec <b>${val.toLocaleString('fr-FR')} FCFA</b>, nous pouvons construire une opération sur-mesure. <a href="commande.html?package=Formule%20sur-mesure&prix=${val}">Démarrer ma commande</a> ou <a href="contact.html">nous contacter</a> pour un devis détaillé.`;
-  }
-});
 
-// Arrivée depuis l'accueil : ?budget=50000 ou ?categorie=deuil
-const choix = new URLSearchParams(location.search);
-if(Number(choix.get('budget')) > 0){
-  document.getElementById('budget-input').value = Number(choix.get('budget'));
-  document.getElementById('budget-btn').click();
-}
-const puce = document.querySelector(`.filter-chip[data-filter="${CSS.escape(choix.get('categorie') || 'all')}"]`);
-if(puce) document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === puce));
-</script>
 
   <footer class="site-footer">
     <div class="container">
@@ -134,7 +91,7 @@ if(puce) document.querySelectorAll('.filter-chip').forEach(c => c.classList.togg
             <a href="https://wa.me/22995047907" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.3.6-1.1.1-.2 0-.3 0-.5l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z"/></svg></a>
           </div>
         </div>
-        <div>
+        <div class="pied-nav">
           <h4>Navigation</h4>
           <a href="packages.html">Nos formules</a>
           <a href="commande.html">Faire une aumône</a>
@@ -168,10 +125,21 @@ if(puce) document.querySelectorAll('.filter-chip').forEach(c => c.classList.togg
     </div>
   </footer>
 
-<script src="assets/js/store.js?v=20261231e"></script>
-<script src="assets/js/serveur.js?v=20261231e"></script>
-<script src="assets/js/media.js?v=20261231e"></script>
-<script src="assets/js/main.js?v=20261231e"></script>
-<script src="assets/js/site.js?v=20261231e"></script>
+<script src="assets/js/store.js?v=20261231f"></script>
+<script src="assets/js/serveur.js?v=20261231f"></script>
+<script src="assets/js/media.js?v=20261231f"></script>
+<script src="assets/js/mesure.js?v=20261231f"></script>
+<script src="assets/js/main.js?v=20261231f"></script>
+<script src="assets/js/site.js?v=20261231f"></script>
+<script>
+// Arrivée depuis l'accueil : ?budget=50000 ou ?categorie=deuil
+const choix = new URLSearchParams(location.search), budget = document.getElementById('budget-input');
+if(Number(choix.get('budget')) > 0) budget.value = Number(choix.get('budget'));
+document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.filter === (choix.get('categorie') || 'all')));
+if(!document.querySelector('.filter-chip.active')) document.querySelector('.filter-chip').classList.add('active');
+budget.addEventListener('input', () => ccFiltrerFormules());
+const noterBudget = () => { if(Number(budget.value) > 0){ const v = Number(budget.value); ccMesure.recherche(v < 20000 ? 'Moins de 20 mille FCFA' : v < 50000 ? 'De 20 à 50 mille FCFA' : v < 100000 ? 'De 50 à 100 mille FCFA' : 'Plus de 100 mille FCFA', v); } };
+budget.addEventListener('change', noterBudget); noterBudget();
+</script>
 </body>
 </html>

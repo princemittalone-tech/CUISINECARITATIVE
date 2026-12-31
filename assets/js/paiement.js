@@ -82,13 +82,15 @@ function ccPaiement(box, c, apres){
       </ol>`;
     guide.querySelectorAll('[data-copier]').forEach(x => x.addEventListener('click', () => ppCopier(x, x.getAttribute('data-copier'))));
     confirmer.disabled = false;
+    ccMesure.etape('5 Moyen de paiement choisi');
   }));
   confirmer.addEventListener('click', async () => {
     confirmer.disabled = true;
     // Si le serveur ne répond pas, le message WhatsApp part quand même
     const maj = await ccServeur.appel('POST', 'paiement', { ref: c.ref, cle: c.cle, moyen: choisi }).catch(() => null);
     confirmer.disabled = false;
-    if(apres && maj) apres(maj);
+    ccMesure.etape('6 Envoi confirmé');
+    if(apres && maj) apres({ ...c, ...maj });
     ccOpenWhatsApp(ppMessage(c, moyens, choisi));
   });
   box.querySelector('[data-aide]').addEventListener('click', (e) => {
@@ -97,41 +99,61 @@ function ccPaiement(box, c, apres){
   });
 }
 
-/* ---------- Pays ---------- */
-const PP_PROCHES = 'BJ TG NG CI SN GH BF NE ML CM GA CG FR BE CH CA US';
-const PP_AUTRES = 'AF ZA AL DZ DE AD AO AG SA AR AM AU AT AZ BS BH BD BB BY BZ BT BO BA BW BR BN BG BI KH CV CF CL CN CY CO KM CD KP KR CR HR CU DK DJ DM EG AE EC ER ES EE SZ ET FJ FI GM GE GR GD GT GN GQ GW GY HT HN HK HU IN ID IQ IR IE IS IL IT JM JP JO KZ KE KG KI KW LA LS LV LB LR LY LI LT LU MK MG MY MW MV MT MA MH MU MR MX FM MD MC MN ME MZ MM NA NR NP NI NO NZ OM UG UZ PK PW PS PA PG PY NL PE PH PL PT QA DO CZ RO GB RU RW KN LC VC SB SV WS SM ST RS SC SL SG SK SI SO SD SS LK SE SR SY TJ TW TZ TD TH TL TO TT TN TM TR TV UA UY VU VA VE VN YE ZM ZW GP MQ GF RE YT';
+/* ---------- Pays et indicatifs ---------- */
+const PP_PROCHES = 'BJ229 TG228 NG234 CI225 SN221 GH233 BF226 NE227 ML223 CM237 GA241 CG242 FR33 BE32 CH41 CA1 US1';
+const PP_AUTRES = 'AF93 ZA27 AL355 DZ213 DE49 AD376 AO244 AG1268 SA966 AR54 AM374 AU61 AT43 AZ994 BS1242 BH973 BD880 BB1246 BY375 BZ501 BT975 BO591 BA387 BW267 BR55 BN673 BG359 BI257 KH855 CV238 CF236 CL56 CN86 CY357 CO57 KM269 CD243 KP850 KR82 CR506 HR385 CU53 DK45 DJ253 DM1767 EG20 AE971 EC593 ER291 ES34 EE372 SZ268 ET251 FJ679 FI358 GM220 GE995 GR30 GD1473 GT502 GN224 GQ240 GW245 GY592 HT509 HN504 HK852 HU36 IN91 ID62 IQ964 IR98 IE353 IS354 IL972 IT39 JM1876 JP81 JO962 KZ7 KE254 KG996 KI686 KW965 LA856 LS266 LV371 LB961 LR231 LY218 LI423 LT370 LU352 MK389 MG261 MY60 MW265 MV960 MT356 MA212 MH692 MU230 MR222 MX52 FM691 MD373 MC377 MN976 ME382 MZ258 MM95 NA264 NR674 NP977 NI505 NO47 NZ64 OM968 UG256 UZ998 PK92 PW680 PS970 PA507 PG675 PY595 NL31 PE51 PH63 PL48 PT351 QA974 DO1 CZ420 RO40 GB44 RU7 RW250 KN1869 LC1758 VC1784 SB677 SV503 WS685 SM378 ST239 RS381 SC248 SL232 SG65 SK421 SI386 SO252 SD249 SS211 LK94 SE46 SR597 SY963 TJ992 TW886 TZ255 TD235 TH66 TL670 TO676 TT1868 TN216 TM993 TR90 TV688 UA380 UY598 VU678 VA39 VE58 VN84 YE967 ZM260 ZW263 GP590 MQ596 GF594 RE262 YT262';
+const ppIndicatifs = {};
 function ccRemplirPays(select, choisi){
   const noms = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['fr'], { type:'region' }) : { of: (c) => c };
+  const lire = (liste) => liste.split(' ').map(x => { const n = noms.of(x.slice(0, 2)); ppIndicatifs[n] = x.slice(2); return n; });
   const option = (n) => `<option${n === choisi ? ' selected' : ''}>${n}</option>`;
-  const proches = PP_PROCHES.split(' ').map(c => noms.of(c));
-  const autres = PP_AUTRES.split(' ').map(c => noms.of(c)).sort((a, b) => a.localeCompare(b, 'fr'));
+  const proches = lire(PP_PROCHES), autres = lire(PP_AUTRES).sort((a, b) => a.localeCompare(b, 'fr'));
   select.innerHTML = `<option value="">Choisissez votre pays</option><optgroup label="Les plus fréquents">${proches.map(option).join('')}</optgroup><optgroup label="Tous les autres pays">${autres.map(option).join('')}</optgroup>`;
 }
+// Numéro complet : l'indicatif vient du pays, sauf s'il est déjà écrit (+229, 00229 ou 229)
+function ppNumero(saisie, pays){
+  const brut = saisie.trim(), code = ppIndicatifs[pays] || '';
+  let n = brut.replace(/\D/g, '');
+  if(/^\+/.test(brut)) return n;
+  if(/^00/.test(n)) return n.slice(2);
+  if(code && n.startsWith(code) && n.length >= code.length + 8) return n;
+  // Le 0 de tête reste au Bénin, en Côte d'Ivoire, au Congo et en Italie ; ailleurs il disparaît à l'international
+  if(!['229', '225', '242', '39'].includes(code)) n = n.replace(/^0/, '');
+  return code + n;
+}
 
-/* Champs « qui commande » : pays obligatoire, nom et contact sauf si le client est connecté */
+/* Champs « qui commande » : pays obligatoire, nom et numéro WhatsApp sauf si le client est connecté */
 const ccClient = {
   compte: null, form: null,
   async preparer(form){
     this.form = form;
     let garde = {};
     try{ garde = JSON.parse(localStorage.getItem('cc_moi')) || {}; }catch(e){}
-    ccRemplirPays(form.querySelector('[data-pays]'), garde.pays);
+    const pays = form.querySelector('[data-pays]'), prefixe = form.querySelector('[data-prefixe]');
+    const montrerPrefixe = () => { const i = ppIndicatifs[pays.value]; prefixe.textContent = i ? '+' + i : '+'; };
+    ccRemplirPays(pays, garde.pays);
+    pays.addEventListener('change', montrerPrefixe);
     if(garde.nom) form.querySelector('[data-nom]').value = garde.nom;
-    if(garde.contact) form.querySelector('[data-contact]').value = garde.contact;
+    if(garde.contact && !garde.contact.includes('@')) form.querySelector('[data-contact]').value = garde.contact;
+    montrerPrefixe();
+    const tel = form.querySelector('[data-contact]');
+    if(prefixe.textContent.length > 1 && tel.value.startsWith(prefixe.textContent)) tel.value = tel.value.slice(prefixe.textContent.length);
     this.compte = await ccServeur.moi();
     if(!this.compte) return;
-    if(this.compte.pays && !form.querySelector('[data-pays]').value) ccRemplirPays(form.querySelector('[data-pays]'), this.compte.pays);
-    form.querySelector('[data-anonyme]').hidden = true;
+    if(this.compte.pays && !pays.value){ ccRemplirPays(pays, this.compte.pays); montrerPrefixe(); }
+    form.querySelector('[data-champ-nom]').hidden = true;
+    form.querySelector('[data-champ-contact]').hidden = !!this.compte.whatsapp;
     const qui = form.querySelector('[data-connecte]');
     qui.hidden = false;
-    qui.innerHTML = `${ccIcone('shield-check')}<span>Vous commandez en tant que <b>${ppEsc(this.compte.nom)}</b>, ${ppEsc(this.compte.contact)}.</span>`;
+    qui.innerHTML = `${ccIcone('shield-check')}<span>Vous commandez en tant que <b>${ppEsc(this.compte.nom)}</b>.${this.compte.whatsapp ? ` Nous vous écrirons sur WhatsApp au +${ppEsc(this.compte.whatsapp)}.` : ' Ajoutez votre numéro WhatsApp une seule fois, nous le garderons.'}</span>`;
   },
   // Renvoie { nom, contact, pays } ou affiche ce qui manque
   lire(erreur){
-    const champ = (n) => this.form.querySelector(`[data-${n}]`);
-    const c = this.compte ? { nom: this.compte.nom, contact: this.compte.contact } : { nom: champ('nom').value.trim(), contact: champ('contact').value.trim() };
-    c.pays = champ('pays').value;
-    const manque = !c.pays ? ['pays', 'Indiquez de quel pays vous commandez.'] : !c.nom ? ['nom', 'Indiquez votre nom.'] : !c.contact ? ['contact', 'Indiquez votre email ou votre numéro WhatsApp.'] : null;
+    const champ = (n) => this.form.querySelector(`[data-${n}]`), saisie = champ('contact').value.trim();
+    const c = { pays: champ('pays').value };
+    c.nom = this.compte ? this.compte.nom : champ('nom').value.trim();
+    c.contact = this.compte && this.compte.whatsapp ? '+' + this.compte.whatsapp : saisie ? '+' + ppNumero(saisie, c.pays) : '';
+    const manque = !c.pays ? ['pays', 'Indiquez de quel pays vous commandez.'] : !c.nom ? ['nom', 'Indiquez votre nom.'] : !/^\+\d{8,15}$/.test(c.contact) ? ['contact', 'Indiquez votre numéro WhatsApp.'] : null;
     if(manque){ erreur(manque[1], champ(manque[0])); return null; }
     try{ localStorage.setItem('cc_moi', JSON.stringify(this.compte ? { pays: c.pays } : c)); }catch(e){}
     return c;
@@ -160,8 +182,15 @@ function ppAfficherCommande(c){
           ${ligne('Montant', ccFormatFcfa(ppMontant(c)))}${c.total ? ligne('Frais de retrait', ccFormatFcfa(c.frais)) + ligne('Total envoyé', ccFormatFcfa(c.total)) : ''}
         </div>
       </div>
-      <div class="wizard-panel" id="suivi-paiement"></div>
+      <div>
+        <div class="wizard-panel" id="suivi-paiement"></div>
+        <div class="wizard-panel suivi-espace"><h2>Mon espace</h2><p>Retrouvez toutes vos aumônes, vos reçus et vos preuves au même endroit.</p><button type="button" class="btn btn-outline btn-block" data-espace>Ouvrir mon espace</button></div>
+      </div>
+      ${c.type === 'heure' && !(c.medias || []).length ? '' : `<section class="wizard-panel suivi-preuves" id="preuves"><h2>Les preuves de votre aumône</h2><div class="preuves"></div></section>`}
     </div>`;
+  // Ouvrir l'espace depuis ce lien y range aussi la commande
+  zone.querySelector('[data-espace]').addEventListener('click', () => { if(c.cle) ccServeur.garderDon(c.ref, c.cle); location.href = 'compte/index.html'; });
+  ppAfficherPreuves(zone.querySelector('.preuves'), c);
   const cote = document.getElementById('suivi-paiement');
   if(aPayer) ccPaiement(cote, c, ppAfficherCommande);
   else if(rang === 0){
@@ -170,8 +199,23 @@ function ppAfficherCommande(c){
     cote.querySelector('[data-renvoyer]').addEventListener('click', () => ccOpenWhatsApp(ppMessage(c, ccStore.getPaiement(), c.moyen)));
     cote.querySelector('[data-refaire]').addEventListener('click', () => ccPaiement(cote, c, ppAfficherCommande));
   } else {
-    cote.innerHTML = `<h2 class="pay-titre">Paiement vérifié</h2><p>${rang === etapes.length - 1 && c.type !== 'heure' ? 'Votre aumône est réalisée. Les photos sont dans votre espace.' : 'Merci. Nous vous écrivons à chaque étape importante.'}</p><a class="btn btn-bleu btn-block" href="compte/index.html">Ouvrir mon espace</a>`;
+    cote.innerHTML = `<h2 class="pay-titre">Paiement vérifié</h2><p>${rang === etapes.length - 1 && c.type !== 'heure' ? 'Votre aumône est réalisée. Merci pour votre générosité.' : 'Merci. Nous vous écrivons sur WhatsApp à chaque étape.'}</p>`;
   }
+}
+
+function ppAfficherPreuves(boite, c){
+  if(!boite) return;
+  const liste = c.medias || [];
+  if(!liste.length){ boite.innerHTML = '<p class="hint">Les photos et vidéos de la distribution apparaîtront ici.</p>'; return; }
+  boite.innerHTML = liste.map(m => `<figure class="preuve"><div class="preuve-cadre" aria-busy="true"></div><figcaption>${ppEsc(m.label)}</figcaption></figure>`).join('');
+  liste.forEach(async (m, i) => {
+    const cadre = boite.children[i].firstElementChild;
+    try{
+      const u = await ccServeur.preuve(c.ref, c.cle, m.id);
+      cadre.innerHTML = m.type.startsWith('video') ? `<video src="${u}" controls playsinline></video>` : `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${ppEsc(m.label)}"></a>`;
+    }catch(e){ cadre.textContent = 'Fichier indisponible pour le moment.'; }
+    cadre.removeAttribute('aria-busy');
+  });
 }
 
 function ccInitSuivi(){
