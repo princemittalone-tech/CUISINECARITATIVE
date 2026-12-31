@@ -79,8 +79,8 @@ paiement: {
       hero_texte:"Cuisine Caritative a démarré en 2020 comme un petit service artisanal : préparer des repas et distribuer des vivres à Cotonou, à la demande, par téléphone. Aujourd'hui, ce même geste se programme en ligne, où que vous soyez.",
       timeline:[
         { id:'tl-1', annee:'2020', texte:"Premiers paniers repas distribués dans le quartier d'Akpakpa, sur demande directe de familles et de proches endeuillés." },
-        { id:'tl-2', annee:'2021 – 2022', texte:"Le bouche-à-oreille et WhatsApp deviennent le principal canal de commande ; la demande dépasse la capacité de coordination manuelle." },
-        { id:'tl-3', annee:'2023 – 2025', texte:"Structuration de l’entreprise, mise en place d'un suivi photo systématique et premiers partenariats avec des écoles et leaders de quartier." },
+        { id:'tl-2', annee:'2021 à 2022', texte:"Le bouche-à-oreille et WhatsApp deviennent le principal canal de commande ; la demande dépasse la capacité de coordination manuelle." },
+        { id:'tl-3', annee:'2023 à 2025', texte:"Structuration de l’entreprise, mise en place d'un suivi photo systématique et premiers partenariats avec des écoles et leaders de quartier." },
         { id:'tl-4', annee:'2026', texte:"Lancement de la plateforme en ligne : commande en trois étapes, échange sur WhatsApp, numéro de suivi et fonctionnalité « 1h de mon salaire »." },
       ],
       mission_titre:"Rendre l'aumône aussi simple qu'un geste du quotidien",

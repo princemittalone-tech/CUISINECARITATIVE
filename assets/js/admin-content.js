@@ -139,7 +139,7 @@ async function adminSaveAction(){
   }
 
   const label = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Enregistrement…';
+  btn.disabled = true; btn.textContent = 'Enregistrement en cours';
   const created = [], toRemove = [];
   try{
     const rec = existing ? { ...existing } : { id: adminUid('ac'), tone: 1 + Math.floor(Math.random() * 6), mediaId:'', thumbId:'', videoUrl:'' };
@@ -177,7 +177,7 @@ async function adminSaveAction(){
     adminToast(e.message || "Erreur lors de l'enregistrement.");
   }finally{
     btn.disabled = false;
-    if(btn.textContent === 'Enregistrement…') btn.textContent = label;
+    if(btn.textContent === 'Enregistrement en cours') btn.textContent = label;
   }
 }
 
@@ -200,7 +200,7 @@ function adminRenderActionList(){
       </div>
       <div class="media-card-body">
         <b>${adminEsc(a.titre)}</b>
-        <span class="hint">${adminEsc([a.lieu, a.periode].filter(Boolean).join(' · ') || '—')}</span>
+        <span class="hint">${adminEsc([a.lieu, a.periode].filter(Boolean).join(' · ') || '')}</span>
         <span class="status-pill ${a.type === 'video' ? 'status-preparation' : 'status-confirmee'}">${a.type === 'video' ? 'Vidéo' : 'Photo'}${a.annee ? ' · ' + adminEsc(a.annee) : ''}${(a.mediaId || a.videoUrl) ? '' : ' · illustration'}</span>
         <div class="media-card-actions">
           <button type="button" class="btn btn-sm btn-bleu" onclick="adminEditAction('${a.id}')">Modifier</button>
@@ -449,7 +449,7 @@ async function adminSaveArticle(){
   if(!extrait) extrait = contenu.replace(/\s+/g, ' ').slice(0, 170) + (contenu.length > 170 ? '…' : '');
 
   const label = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Enregistrement…';
+  btn.disabled = true; btn.textContent = 'Enregistrement en cours';
   let created = '', toRemove = '';
   try{
     const rec = existing ? { ...existing } : { id: adminUid('ar'), tone: 1 + Math.floor(Math.random() * 6), mediaId:'' };
@@ -478,7 +478,7 @@ async function adminSaveArticle(){
     adminToast(e.message || "Erreur lors de l'enregistrement.");
   }finally{
     btn.disabled = false;
-    if(btn.textContent === 'Enregistrement…') btn.textContent = label;
+    if(btn.textContent === 'Enregistrement en cours') btn.textContent = label;
   }
 }
 

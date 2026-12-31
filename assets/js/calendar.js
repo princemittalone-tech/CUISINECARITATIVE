@@ -1,5 +1,5 @@
 /* ============================================================
-   CUISINE CARITATIVE — Mini calendrier partagé
+   CUISINE CARITATIVE : Mini calendrier partagé
    Deux usages :
    - mode "client" (commande.html) : ne montre cliquables que les
      jours ouverts par l'admin et pas encore complets.
