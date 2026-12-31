@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statistiques affichées — Admin Cuisine Caritative</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/logo-icone.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231b">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <h1 id="admin-title">Statistiques affichées</h1>
+        <p id="admin-subtitle" class="hint">Modifiez, ajoutez ou supprimez les chiffres affichés sur le site.</p>
+      </div>
+      <button type="button" class="btn btn-gold" onclick="adminSaveStats()">Enregistrer les statistiques</button>
+    </div>
+
+    <div class="admin-card">
+      <h3>Page d'accueil</h3>
+      <p class="card-sub">Chiffres affichés sous le titre de la page d'accueil (compteurs animés).</p>
+      <div class="row-editor" id="st-accueil"></div>
+    </div>
+    <div class="admin-card">
+      <h3>Page « Nos actions »</h3>
+      <p class="card-sub">Tuiles de chiffres clés en haut de la page Nos actions.</p>
+      <div class="row-editor" id="st-galerie"></div>
+    </div>
+    <div class="admin-card">
+      <h3>Transparence (rapport trimestriel)</h3>
+      <p class="card-sub">Affiché sur la page « Transparence &amp; mentions légales » et résumé sur « Nos actions ».</p>
+      <div class="field-row">
+        <div class="field"><label for="st-tr-titre">Titre du rapport</label><input type="text" id="st-tr-titre"></div>
+        <div class="field"><label for="st-tr-periode">Période</label><input type="text" id="st-tr-periode" placeholder="Ex : T4 2025"></div>
+      </div>
+      <div class="row-editor" id="st-tr-lignes"></div>
+    </div>
+    <div style="margin-bottom:40px;"><button type="button" class="btn btn-gold" onclick="adminSaveStats()">Enregistrer les statistiques</button></div>
+  </main>
+</div>
+<script src="../assets/js/store.js?v=20261231b"></script>
+<script src="../assets/js/serveur.js?v=20261231b"></script>
+<script src="../assets/js/media.js?v=20261231b"></script>
+<script src="../assets/js/admin.js?v=20261231b"></script>
+<script src="../assets/js/admin-content.js?v=20261231b"></script>
+<script>
+adminOuvrir(() => {
+adminRenderShell('statistiques.html', 'Statistiques affichées', 'Modifiez, ajoutez ou supprimez les chiffres affichés sur le site.');
+adminInitStats();
+});
+</script>
+</body>
+</html>

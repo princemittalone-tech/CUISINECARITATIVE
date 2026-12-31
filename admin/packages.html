@@ -6,7 +6,7 @@
 <title>Packages & prix — Admin Cuisine Caritative</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231b">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -21,7 +21,7 @@
     </div>
 
     <div class="admin-card">
-      <p class="card-sub">Les modifications sont reflétées immédiatement sur les pages Accueil, Packages et Commande (dans ce navigateur).</p>
+      <p class="card-sub">Les modifications sont reflétées en moins d'une minute sur les pages Accueil, Packages et Commande.</p>
       <div style="overflow-x:auto;">
         <table class="data-table">
           <thead><tr><th style="min-width:200px;">Nom</th><th>Étiquette</th><th>Prix (FCFA)</th><th>Bénéficiaires</th><th>Délai</th><th>Actif</th><th>Mis en avant</th><th></th></tr></thead>
@@ -31,13 +31,15 @@
     </div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231"></script>
-<script src="../assets/js/admin.js?v=20261231"></script>
+<script src="../assets/js/store.js?v=20261231b"></script>
+<script src="../assets/js/serveur.js?v=20261231b"></script>
+<script src="../assets/js/admin.js?v=20261231b"></script>
 <script>
-adminGuard();
+adminOuvrir(() => {
 adminRenderShell('packages.html', 'Packages & prix', 'Modifiez les prix, désactivez ou mettez en avant une formule.');
 adminRenderPackages();
 document.getElementById('add-pkg-btn').addEventListener('click', adminAddPackage);
+});
 </script>
 </body>
 </html>

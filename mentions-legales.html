@@ -15,7 +15,7 @@
 <meta name="robots" content="index, follow">
 <meta name="description" content="Statut juridique, politique de remboursement, politique de confidentialité et rapports de transparence de Cuisine Caritative.">
 <link rel="icon" href="assets/img/logo-icone.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261231">
+<link rel="stylesheet" href="assets/css/style.css?v=20261231b">
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +37,7 @@
         </ul>
       </nav>
       <div class="header-cta">
-        <a href="suivi.html" class="btn btn-outline btn-sm btn-sm-hide">Suivre mon don</a>
+        <a href="compte/index.html" class="btn btn-outline btn-sm btn-sm-hide">Mon espace</a>
         <a href="commande.html" class="btn btn-gold btn-sm">Faire un don</a>
         <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
@@ -63,11 +63,12 @@
     <p>Si une aumône n'est pas réalisée à la date prévue pour une raison qui nous est imputable, le donateur peut demander un remboursement intégral du dépôt versé ou un report de la date de réalisation. Toute demande est traitée sous 5 jours ouvrés via la page Contact.</p>
 
     <h3>Politique de confidentialité</h3>
-    <p>Les informations personnelles collectées (nom, coordonnées, message éventuel) servent uniquement à la réalisation et au suivi de votre don. Elles ne sont ni revendues ni partagées avec des tiers à des fins commerciales. Votre demande nous parvient par WhatsApp. Le site ne collecte aucune donnée de paiement.</p>
+    <p>Les informations personnelles collectées (nom, coordonnées, message éventuel) servent uniquement à la réalisation et au suivi de votre don. Elles ne sont ni revendues ni partagées avec des tiers à des fins commerciales. Votre demande est enregistrée dans notre base en ligne et nous parvient aussi par WhatsApp. Votre mot de passe est conservé sous une forme illisible. Vous pouvez supprimer votre espace donateur à tout moment depuis celui-ci. Le site ne collecte aucune donnée de paiement.</p>
 
     <h3>Utilisation des fonds</h3>
     <p>Chaque FCFA collecté est destiné à l'achat de vivres, la préparation des repas, la logistique de distribution et les frais de fonctionnement de l'entreprise. Chaque donateur reçoit la preuve de la réalisation de son don.</p>
 
+    <div class="pot-card" id="transparence-rapport" style="margin-top:32px;" hidden></div>
 
     <h3 style="margin-top:32px;">Protection des bénéficiaires</h3>
     <p>Les visages des enfants et personnes vulnérables sont floutés dans toute communication publique, sauf autorisation explicite et éclairée des familles concernées. Nous nous engageons à ne jamais utiliser d'images misérabilistes qui exploiteraient la pauvreté pour émouvoir.</p>
@@ -82,8 +83,8 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <img src="assets/img/logo-horizontal.png" alt="Cuisine Caritative" style="height:36px;margin-bottom:16px;">
-          <p>Depuis 2020, Cuisine Caritative prépare et distribue des repas et des vivres à Cotonou. Nous transformons ce service de terrain en un geste de don simple, sécurisé et suivi, accessible à toute personne où qu'elle soit.</p>
-          <div class="social-row" style="margin-top:20px;">
+          <p id="footer-description">Depuis 2020, Cuisine Caritative prépare et distribue des repas et des vivres à Cotonou. Nous transformons ce service de terrain en un geste de don simple, sécurisé et suivi, accessible à toute personne où qu'elle soit.</p>
+          <div class="social-row" id="footer-social" style="margin-top:20px;">
             <a href="https://wa.me/22995047907" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.3.6-1.1.1-.2 0-.3 0-.5l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z"/></svg></a>
           </div>
         </div>
@@ -94,6 +95,7 @@
           <a href="don-horaire.html">1h de mon salaire</a>
           <a href="galerie.html">Nos actions</a>
           <a href="suivi.html">Suivre mon don</a>
+          <a href="compte/index.html">Mon espace donateur</a>
         </div>
         <div>
           <h4>Organisation</h4>
@@ -105,19 +107,24 @@
         </div>
         <div>
           <h4>Nous contacter</h4>
+          <div id="footer-contacts">
           <a href="https://wa.me/22995047907" target="_blank" rel="noopener">+229 95 04 79 07</a>
           <a href="mailto:contact@cuisinecaritative.bj">contact@cuisinecaritative.bj</a>
           <span>Cotonou, Bénin</span>
+          </div>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Cuisine Caritative. Tous droits réservés.</span>
-        <span>Fait avec soin à Cotonou 🇧🇯</span>
+        <span id="footer-copyright">© 2026 Cuisine Caritative. Tous droits réservés.</span>
+        <span id="footer-signature">Fait avec soin à Cotonou 🇧🇯</span>
       </div>
     </div>
   </footer>
 
-<script src="assets/js/store.js?v=20261231"></script>
-<script src="assets/js/main.js?v=20261231"></script>
+<script src="assets/js/store.js?v=20261231b"></script>
+<script src="assets/js/serveur.js?v=20261231b"></script>
+<script src="assets/js/media.js?v=20261231b"></script>
+<script src="assets/js/main.js?v=20261231b"></script>
+<script src="assets/js/site.js?v=20261231b"></script>
 </body>
 </html>

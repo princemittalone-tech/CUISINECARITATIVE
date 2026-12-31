@@ -6,7 +6,7 @@
 <title>Export des données — Admin Cuisine Caritative</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231b">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -40,23 +40,16 @@
         <p class="card-sub">Tous les témoignages, publiés ou en attente.</p>
         <button class="btn btn-outline" onclick="adminExportAvis()">Télécharger avis.csv</button>
       </div>
-      <div class="admin-card">
-        <h3>Statistiques d'usage (JSON)</h3>
-        <p class="card-sub">Pages vues et clics bruts, pour une analyse plus poussée.</p>
-        <button class="btn btn-outline" onclick="adminExportAnalytics()">Télécharger analytics.json</button>
-      </div>
-      <div class="admin-card" style="background:var(--sand); border-style:dashed;">
-        <h3>Besoin d'une sauvegarde régulière ?</h3>
-        <p class="card-sub">Ce prototype stocke les données dans ce navigateur uniquement. Pour une sauvegarde automatique et partagée entre plusieurs membres de l'équipe, il faut brancher une vraie base de données côté serveur — voir le README du projet.</p>
-      </div>
     </div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231"></script>
-<script src="../assets/js/admin.js?v=20261231"></script>
+<script src="../assets/js/store.js?v=20261231b"></script>
+<script src="../assets/js/serveur.js?v=20261231b"></script>
+<script src="../assets/js/admin.js?v=20261231b"></script>
 <script>
-adminGuard();
+adminOuvrir(() => {
 adminRenderShell('export.html', 'Export des données', 'Téléchargez vos données pour archivage, comptabilité ou analyse externe.');
+});
 </script>
 </body>
 </html>

@@ -2,31 +2,51 @@
    CUISINE CARITATIVE — Espace admin (démo front-end)
    ============================================================ */
 
+const $id = (id) => document.getElementById(id);
+
 const ADMIN_NAV = [
+  { group:'Activité' },
   { href:'dashboard.html', label:'Tableau de bord', icon:'📊' },
   { href:'commandes.html', label:'Commandes', icon:'🧾' },
   { href:'dons-horaire.html', label:'Dons "1h de salaire"', icon:'⏱️' },
   { href:'agenda.html', label:'Agenda', icon:'📅' },
+  { group:'Offre' },
   { href:'packages.html', label:'Packages & prix', icon:'💰' },
   { href:'cagnottes.html', label:'Cagnottes (1h)', icon:'🤝' },
-  { href:'medias.html', label:'Photos & vidéos', icon:'🖼️' },
+  { group:'Contenu du site' },
+  { href:'actions.html', label:'Nos actions (galerie)', icon:'📷' },
+  { href:'articles.html', label:'Blog', icon:'📰' },
+  { href:'statistiques.html', label:'Statistiques affichées', icon:'🔢' },
+  { href:'contenu.html', label:'À propos, contacts, réseaux', icon:'✏️' },
+  { href:'images.html', label:'Images du site', icon:'🖼️' },
+  { group:'Relation clients' },
+  { href:'medias.html', label:'Preuves aux clients', icon:'📤' },
   { href:'avis.html', label:'Avis clients', icon:'💬' },
+  { group:'Réglages' },
   { href:'parametres.html', label:'Paramètres', icon:'⚙️' },
   { href:'export.html', label:'Export des données', icon:'⬇️' },
 ];
 
-function adminGuard(){
-  if(!ccSession.isAdmin()){
-    location.href = 'index.html';
+// Les pages du gérant sont servies sans « .html » : le dossier reste /admin/
+async function adminOuvrir(rendre){
+  try{ await ccServeur.ouvrirGerant(); }
+  catch(e){
+    if(e.code === 401 || e.code === 503 || e.code === 404){ location.href = '/admin/index.html'; return; }
+    document.getElementById('admin-subtitle').textContent = e.message + ' Rechargez la page.';
+    return;
   }
+  rendre();
 }
 
 function adminRenderShell(activeHref, title, subtitle){
-  const navHtml = ADMIN_NAV.map(item => `<a href="${item.href}" class="${item.href===activeHref?'active':''}">${item.icon} ${item.label}</a>`).join('');
+  const navHtml = ADMIN_NAV.map(item => item.group
+    ? `<div class="admin-group">${item.group}</div>`
+    : `<a href="${item.href}" class="${item.href===activeHref?'active':''}">${item.icon} ${item.label}</a>`).join('');
   document.getElementById('admin-sidebar').innerHTML = `
     <div class="brand-mini"><img src="../assets/img/logo-icone.png" alt=""><span>Admin</span></div>
     <nav class="admin-nav">${navHtml}</nav>
     <div class="admin-foot">
+      <p id="admin-etat" class="admin-etat" role="status"></p>
       <a href="../index.html">← Voir le site public</a><br><br>
       <a href="#" id="admin-logout">Se déconnecter</a>
     </div>`;
@@ -34,77 +54,45 @@ function adminRenderShell(activeHref, title, subtitle){
   if(subtitle) document.getElementById('admin-subtitle').textContent = subtitle;
   document.getElementById('admin-logout')?.addEventListener('click', (e) => {
     e.preventDefault();
-    ccSession.logoutAdmin();
-    location.href = 'index.html';
+    ccServeur.oublierGerant();
+    ccServeur.appel('POST', 'deconnexion', {}).finally(() => { location.href = '/admin/index.html'; });
   });
 }
 
 /* ---------- Tableau de bord ---------- */
+const ADMIN_PAGE_NAMES = {
+  'index':'Accueil', 'comment-ca-marche':'Comment ça marche', 'packages':'Nos packages', 'commande':'Faire un don',
+  'don-horaire':'1h de mon salaire', 'galerie':'Nos actions', 'organisations':'Entreprises', 'a-propos':'À propos',
+  'blog':'Blog', 'article':'Article de blog', 'contact':'Contact', 'suivi':'Suivi de don', 'mentions-legales':'Transparence',
+  'avis':'Avis des donateurs', 'compte-index':'Espace donateur (connexion)', 'compte-tableau-de-bord':'Espace donateur (tableau de bord)',
+};
+// Les anciennes données stockaient « index.html » ; les nouvelles « index »
+function adminNormPage(p){ return String(p || '').replace(/\.html$/, '') || 'index'; }
+function adminPageLabel(key){ return ADMIN_PAGE_NAMES[adminNormPage(key)] || adminNormPage(key); }
+function adminEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+
 function adminRenderDashboard(){
   const db = ccStore.get();
-  const totalDons = db.commandes.length;
-  const montantTotal = db.commandes.reduce((s,c) => s + (Number(c.prix)||0), 0);
+  const dh = db.dons_horaire || [];
+  const totalDons = db.commandes.length + dh.length;
+  const montantTotal = db.commandes.reduce((s,c) => s + (Number(c.prix)||0), 0) + dh.reduce((s,d) => s + (Number(d.montant)||0), 0);
   const familles = db.commandes.reduce((s,c) => {
     const pkg = db.packages.find(p => p.nom === c.package);
     return s + (pkg ? (pkg.beneficiaires||0) : 0);
   }, 0);
-  const totalVues = db.analytics_pageviews.length;
 
   document.getElementById('kpi-dons').textContent = totalDons;
   document.getElementById('kpi-montant').textContent = ccFormatFcfa(montantTotal);
   document.getElementById('kpi-beneficiaires').textContent = familles;
-  document.getElementById('kpi-vues').textContent = totalVues;
 
-  // Pages les plus vues
-  const byPage = {};
-  db.analytics_pageviews.forEach(pv => { byPage[pv.page] = (byPage[pv.page]||0) + 1; });
-  const pages = Object.entries(byPage).sort((a,b) => b[1]-a[1]).slice(0,8);
-  const maxPv = Math.max(1, ...pages.map(p => p[1]));
-  document.getElementById('pages-list').innerHTML = pages.length ? pages.map(([page,count]) => `
-    <div class="bar-row">
-      <span class="label">${page}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(count/maxPv*100)}%;"></div></div>
-      <span class="val">${count}</span>
-    </div>`).join('') : '<p class="hint">Aucune visite enregistrée pour le moment — naviguez sur le site public pour générer des données de démonstration.</p>';
-
-  // Fonctionnalités / éléments les plus cliqués
-  const byLabel = {};
-  db.analytics_clicks.forEach(c => { const k = c.label; byLabel[k] = (byLabel[k]||0) + 1; });
-  const labels = Object.entries(byLabel).sort((a,b) => b[1]-a[1]).slice(0,8);
-  const maxCl = Math.max(1, ...labels.map(l => l[1]));
-  document.getElementById('clicks-list').innerHTML = labels.length ? labels.map(([label,count]) => `
-    <div class="bar-row">
-      <span class="label" title="${label}">${label}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(count/maxCl*100)}%; background:linear-gradient(90deg,var(--gold),var(--gold-deep));"></div></div>
-      <span class="val">${count}</span>
-    </div>`).join('') : '<p class="hint">Aucun clic enregistré pour le moment.</p>';
-
-  // Carte des zones cliquées (position relative des clics, toutes pages confondues)
-  const heat = document.getElementById('heatmap');
-  if(heat){
-    heat.innerHTML = '';
-    db.analytics_clicks.slice(-300).forEach(c => {
-      const dot = document.createElement('div');
-      dot.className = 'heatmap-dot';
-      dot.style.left = Math.min(99, Math.max(1, c.x)) + '%';
-      dot.style.top = Math.min(99, Math.max(1, c.y)) + '%';
-      dot.title = c.label + ' — ' + c.page;
-      heat.appendChild(dot);
-    });
-    if(!db.analytics_clicks.length){
-      heat.innerHTML = '<p class="hint" style="padding:20px;">Aucun clic enregistré pour le moment.</p>';
-    }
-  }
-
-  // Dernières commandes
   const recent = db.commandes.slice(0, 6);
   document.getElementById('recent-orders').innerHTML = recent.length ? recent.map(c => `
     <tr>
-      <td><b>${c.ref}</b></td>
-      <td>${c.nom || '—'}</td>
-      <td>${c.package}</td>
+      <td><b>${adminEsc(c.ref)}</b></td>
+      <td>${adminEsc(c.nom || '—')}</td>
+      <td>${adminEsc(c.package)}</td>
       <td>${ccFormatFcfa(c.prix)}</td>
-      <td><span class="status-pill ${adminStatusClass(c.statut)}">${c.statut}</span></td>
+      <td><span class="status-pill ${adminStatusClass(c.statut)}">${adminEsc(c.statut)}</span></td>
     </tr>`).join('') : '<tr><td colspan="5" class="hint">Aucune commande pour le moment.</td></tr>';
 }
 
@@ -119,13 +107,13 @@ function adminRenderCommandes(){
   if(!db.commandes.length){ tbody.innerHTML = '<tr><td colspan="7" class="hint">Aucune commande.</td></tr>'; return; }
   tbody.innerHTML = db.commandes.map(c => `
     <tr>
-      <td><b>${c.ref}</b></td>
-      <td>${c.nom||'—'}<br><span class="hint">${c.contact||''}</span></td>
-      <td>${c.package}</td>
+      <td><b>${adminEsc(c.ref)}</b></td>
+      <td>${adminEsc(c.nom||'—')}<br><span class="hint">${adminEsc(c.contact||'')}</span></td>
+      <td>${adminEsc(c.package)}</td>
       <td>${ccFormatFcfa(c.prix)}</td>
-      <td>${c.date||'—'}</td>
+      <td>${adminEsc(c.date||'—')}</td>
       <td>
-        <select data-ref="${c.ref}" class="statut-select">
+        <select data-ref="${adminEsc(c.ref)}" class="statut-select">
           ${['Reçue','Confirmée','En préparation','Réalisée'].map(s => `<option value="${s}" ${s===c.statut?'selected':''}>${s}</option>`).join('')}
         </select>
       </td>
@@ -146,11 +134,11 @@ function adminRenderPackages(){
   const list = ccStore.getPackages(false);
   tbody.innerHTML = list.map(p => `
     <tr data-id="${p.id}">
-      <td><input type="text" class="f-nom" value="${p.nom}"></td>
-      <td><input type="text" class="f-tag" value="${p.tag||''}"></td>
+      <td><input type="text" class="f-nom" value="${adminEsc(p.nom)}"></td>
+      <td><input type="text" class="f-tag" value="${adminEsc(p.tag||'')}"></td>
       <td><input type="number" class="f-prix" value="${p.prix}" min="0" step="500"></td>
       <td><input type="number" class="f-benef" value="${p.beneficiaires||0}" min="0"></td>
-      <td><input type="text" class="f-delai" value="${p.delai||''}"></td>
+      <td><input type="text" class="f-delai" value="${adminEsc(p.delai||'')}"></td>
       <td style="text-align:center;"><input type="checkbox" class="f-actif" ${p.actif?'checked':''}></td>
       <td style="text-align:center;"><input type="checkbox" class="f-vedette" ${p.vedette?'checked':''}></td>
       <td>
@@ -174,7 +162,7 @@ function adminRenderPackages(){
         vedette: row.querySelector('.f-vedette').checked,
       };
       ccStore.savePackage(updated);
-      adminToast(`« ${updated.nom} » enregistré. Le nouveau prix est visible immédiatement sur le site public (même navigateur).`);
+      adminToast(`« ${updated.nom} » enregistré. Les visiteurs voient le changement en moins d'une minute.`);
     });
     row.querySelector('.f-delete').addEventListener('click', () => {
       if(confirm('Supprimer cette formule ?')){
@@ -199,7 +187,7 @@ function adminAddPackage(){
 function adminRenderMedias(){
   const select = document.getElementById('media-ref-select');
   const commandes = ccStore.getCommandes();
-  select.innerHTML = commandes.map(c => `<option value="${c.ref}">${c.ref} — ${c.nom || 'client'} (${c.package})</option>`).join('');
+  select.innerHTML = commandes.map(c => `<option value="${adminEsc(c.ref)}">${adminEsc(c.ref)} — ${adminEsc(c.nom || 'client')} (${adminEsc(c.package)})</option>`).join('');
 
   const params = new URLSearchParams(location.search);
   const presetRef = params.get('ref');
@@ -213,41 +201,53 @@ function adminRenderMediaList(){
   const ref = document.getElementById('media-ref-select').value;
   const list = ccStore.getMediasByRef(ref);
   const el = document.getElementById('media-thumb-row');
-  el.innerHTML = list.length ? list.map(m => m.dataUrl
-      ? `<img class="media-thumb" src="${m.dataUrl}" alt="${m.label}" title="${m.label}">`
-      : `<div class="media-thumb" style="display:flex;align-items:center;justify-content:center;background:var(--blue-pale);font-size:1.4rem;">🎬</div>`
+  el.innerHTML = list.length ? list.map(m => (m.type.startsWith('image')
+      ? `<img class="media-thumb" src="${ccServeur.urlMedia(m.id)}" alt="${adminEsc(m.label)}" title="${adminEsc(m.label)}">`
+      : `<video class="media-thumb" src="${ccServeur.urlMedia(m.id)}" controls playsinline></video>`)
+      + `<button type="button" class="btn btn-sm btn-outline" data-suppr="${adminEsc(m.id)}">Supprimer</button>`
     ).join('') : '<p class="hint">Aucun média envoyé pour cette commande.</p>';
+  el.querySelectorAll('[data-suppr]').forEach(b => b.addEventListener('click', async () => {
+    if(!confirm('Supprimer ce fichier ? Le donateur ne le verra plus.')) return;
+    const id = b.getAttribute('data-suppr');
+    try{ await ccMedia.remove(id); }catch(e){ adminToast(e.message); return; }
+    const db = ccStore.get(); db.medias = db.medias.filter(m => m.id !== id);
+    adminRenderMediaList();
+  }));
 }
 
-function adminHandleMediaUpload(files){
+async function adminHandleMediaUpload(files){
   const ref = document.getElementById('media-ref-select').value;
   if(!ref){ adminToast('Choisissez une commande.'); return; }
-  const label = document.getElementById('media-label').value || 'Preuve de distribution';
-  [...files].forEach(file => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      ccStore.addMedia({
-        id: 'md-' + Date.now() + Math.random().toString(36).slice(2,6),
-        ref, type: file.type.startsWith('video') ? 'video' : 'photo',
-        label, dataUrl: file.type.startsWith('image') ? e.target.result : '',
-        envoyeLe: ccLocalDateString(new Date()),
-      });
-      adminRenderMediaList();
-    };
-    reader.readAsDataURL(file);
-  });
+  const label = document.getElementById('media-label').value.trim() || 'Preuve de distribution';
+  for(const file of [...files]){
+    adminToast('Envoi en cours');
+    try{
+      const video = file.type.startsWith('video/');
+      if(!video && !file.type.startsWith('image/')) throw new Error('Choisissez une photo ou une vidéo.');
+      if(video && file.size > ccMedia.MAX_VIDEO_MB * 1024 * 1024) throw new Error(`Vidéo trop lourde (${ccMedia.MAX_VIDEO_MB} Mo maximum). Envoyez-la plutôt sur WhatsApp.`);
+      const blob = video ? file : await ccMedia.compressImage(file);
+      const id = ccMedia.newId();
+      await ccServeur.envoyerMedia(id, blob, { ref, label });
+      ccStore.get().medias.push({ id, type: blob.type, ref, label });
+      adminToast('Fichier ajouté : visible dans l\'espace du donateur.');
+    }catch(e){ adminToast(e.message); }
+    adminRenderMediaList();
+  }
 }
 
-function adminSendToClient(){
+async function adminSendToClient(){
   const ref = document.getElementById('media-ref-select').value;
-  if(!ref){ adminToast('Choisissez une commande.'); return; }
-  ccStore.updateCommandeStatut(ref, 'Réalisée');
-  ccStore.addNotification({
-    ref, canal: (ccStore.getCommandeByRef(ref)||{}).canal || 'email',
-    envoyeLe: new Date().toISOString(),
-    message: 'Vos photos/vidéos de distribution sont disponibles dans votre espace donateur.',
-  });
-  adminToast(`Client notifié pour la commande ${ref}. Statut passé à "Réalisée".`);
+  const c = ref && ccStore.getCommandeByRef(ref);
+  if(!c){ adminToast('Choisissez une commande.'); return; }
+  if(!(await ccStore.updateCommandeStatut(ref, 'Réalisée'))) return;
+  const message = `Bonjour ${c.nom}, votre don ${ref} a été réalisé. Vos photos et vidéos sont dans votre espace : ${location.origin}/compte`;
+  const tel = String(c.contact || '').replace(/\D/g, '');
+  const mail = /@/.test(c.contact || '');
+  const lien = document.getElementById('send-link');
+  lien.href = mail ? `mailto:${encodeURIComponent(c.contact)}?subject=${encodeURIComponent('Votre don ' + ref)}&body=${encodeURIComponent(message)}` : `https://wa.me/${tel}?text=${encodeURIComponent(message)}`;
+  lien.textContent = mail ? 'Ouvrir l\'email à envoyer' : 'Ouvrir le message WhatsApp à envoyer';
+  lien.style.display = '';
+  adminToast('Statut passé à « Réalisée ». Il reste à envoyer le message.');
 }
 
 /* ---------- Avis clients ---------- */
@@ -256,8 +256,8 @@ function adminRenderAvis(){
   const list = ccStore.getAvis(false);
   tbody.innerHTML = list.length ? list.map(a => `
     <tr>
-      <td><b>${a.nom}</b><br><span class="hint">${a.ref||''}</span></td>
-      <td style="max-width:360px;">${a.texte}</td>
+      <td><b>${adminEsc(a.nom)}</b><br><span class="hint">${adminEsc(a.ref||'')}</span></td>
+      <td style="max-width:360px;">${adminEsc(a.texte)}</td>
       <td>${'★'.repeat(a.note||5)}</td>
       <td><span class="status-pill ${a.publie?'status-realisee':'status-recue'}">${a.publie?'Publié':'En attente'}</span></td>
       <td><button class="btn btn-sm ${a.publie?'btn-outline':'btn-blue'}" data-id="${a.id}" data-next="${!a.publie}">${a.publie?'Dépublier':'Publier'}</button></td>
@@ -276,10 +276,6 @@ function adminExportAll(){ ccDownloadJson('cuisine-caritative-export-complet.jso
 function adminExportCommandes(){ ccDownloadCsv('commandes.csv', ccStore.getCommandes()); }
 function adminExportPackages(){ ccDownloadCsv('packages.csv', ccStore.getPackages(false)); }
 function adminExportAvis(){ ccDownloadCsv('avis.csv', ccStore.getAvis(false)); }
-function adminExportAnalytics(){
-  const a = ccStore.getAnalytics();
-  ccDownloadJson('analytics.json', a);
-}
 
 /* ---------- Dons "1h de mon salaire" ---------- */
 function adminRenderDonsHoraire(){
@@ -287,13 +283,13 @@ function adminRenderDonsHoraire(){
   const list = ccStore.getDonsHoraire();
   tbody.innerHTML = list.length ? list.map(d => `
     <tr>
-      <td><b>${d.ref}</b></td>
-      <td>${d.nom||'—'}<br><span class="hint">${d.contact||''}</span></td>
-      <td>${d.cagnotteNom||'—'}</td>
+      <td><b>${adminEsc(d.ref)}</b></td>
+      <td>${adminEsc(d.nom||'—')}<br><span class="hint">${adminEsc(d.contact||'')}</span></td>
+      <td>${adminEsc(d.cagnotteNom||'—')}</td>
       <td>${ccFormatFcfa(d.montant)}${d.recurrent ? ' <span class="hint">/mois</span>' : ''}</td>
       <td>${d.creeLe||'—'}</td>
       <td>
-        <select data-ref="${d.ref}" class="hw-statut-select">
+        <select data-ref="${adminEsc(d.ref)}" class="hw-statut-select">
           ${['Reçu','Confirmé'].map(s => `<option value="${s}" ${s===d.statut?'selected':''}>${s}</option>`).join('')}
         </select>
       </td>
@@ -313,8 +309,8 @@ function adminRenderCagnottes(){
   const list = ccStore.getCagnottes(false);
   tbody.innerHTML = list.map(cg => `
     <tr data-id="${cg.id}">
-      <td><input type="text" class="f-nom" value="${cg.nom}"></td>
-      <td><input type="text" class="f-desc" value="${cg.description||''}" style="min-width:220px;"></td>
+      <td><input type="text" class="f-nom" value="${adminEsc(cg.nom)}"></td>
+      <td><input type="text" class="f-desc" value="${adminEsc(cg.description||'')}" style="min-width:220px;"></td>
       <td><input type="number" class="f-objectif" value="${cg.objectif}" min="0" step="10000"></td>
       <td><input type="number" class="f-collecte" value="${cg.collecte}" min="0" step="1000"></td>
       <td><input type="number" class="f-contrib" value="${cg.contributeurs}" min="0"></td>
@@ -378,7 +374,7 @@ function adminRenderAgendaList(){
     .filter(([iso]) => iso >= todayIso)
     .sort(([a], [b]) => a.localeCompare(b));
   box.innerHTML = entries.length ? entries.map(([iso, cap]) => {
-    const pris = db.commandes.filter(c => c.date === iso).length;
+    const pris = ccStore.prisLe(iso);
     return `<div class="bar-row">
       <span class="label">${iso}</span>
       <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.round(pris/cap*100))}%;"></div></div>
@@ -389,16 +385,22 @@ function adminRenderAgendaList(){
 
 /* ---------- Paramètres ---------- */
 function adminRenderSettings(){
-  const s = ccStore.getSettings();
-  document.getElementById('set-whatsapp').value = s.whatsapp_paiement || '';
-  document.getElementById('set-message').value = s.whatsapp_message || '';
+  document.getElementById('set-whatsapp').value = ccStore.getSettings().whatsapp_paiement || '';
 }
 
 function adminSaveSettings(){
   const whatsapp = document.getElementById('set-whatsapp').value.trim();
-  const message = document.getElementById('set-message').value.trim();
-  ccStore.saveSettings({ whatsapp_paiement: whatsapp, whatsapp_message: message });
+  if(!/^https:\/\/wa\.me\/\d{8,15}$/.test(whatsapp)){ adminToast('Lien non reconnu. Exemple : https://wa.me/22995047907'); return; }
+  ccStore.saveSettings({ whatsapp_paiement: whatsapp });
   adminToast('Paramètres enregistrés.');
+}
+
+async function adminReinitialiser(){
+  const box = document.getElementById('reinit-resultat');
+  try{
+    const r = await ccServeur.appel('POST', 'reinitialiser', { contact: document.getElementById('reinit-contact').value });
+    box.textContent = `Nouveau mot de passe de ${r.nom} : ${r.provisoire}. Transmettez-le par WhatsApp, il ne sera plus affiché.`;
+  }catch(e){ box.textContent = e.message; }
 }
 
 /* ---------- Petit toast de confirmation ---------- */

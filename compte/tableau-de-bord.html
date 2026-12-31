@@ -6,7 +6,7 @@
 <title>Mon tableau de bord — Cuisine Caritative</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231b">
 </head>
 <body>
   <header class="site-header">
@@ -35,7 +35,7 @@
     <div class="section-head" style="margin-bottom:0;">
       <span class="eyebrow gold">Espace donateur</span>
       <h1 style="font-size:2.2rem;">Bonjour, <span id="client-name">—</span></h1>
-      <p class="lede" style="margin-bottom:0;">Connecté avec <span id="client-email">—</span> · <a href="#" id="logout-link" style="color:var(--blue-deep); font-weight:600;">Se déconnecter</a></p>
+      <p class="lede" style="margin-bottom:0;">Connecté avec <span id="client-email">—</span> · <a href="#" id="logout-link" style="color:var(--blue-deep); font-weight:600;">Se déconnecter</a> · <a href="#" id="delete-link">Supprimer mon espace</a></p>
     </div>
   </div>
 </section>
@@ -43,8 +43,8 @@
 <section class="bg-white section-tight">
   <div class="container">
     <div class="impact-tiles">
-      <div class="impact-tile"><b id="stat-dons">0</b><span>dons effectués</span></div>
-      <div class="impact-tile"><b id="stat-montant">0</b><span>montant total donné</span></div>
+      <div class="impact-tile"><b id="stat-dons">0</b><span>demandes de don</span></div>
+      <div class="impact-tile"><b id="stat-montant">0</b><span>dons confirmés</span></div>
       <div class="impact-tile"><b id="stat-personnes">0</b><span>personnes aidées grâce à vous</span></div>
     </div>
   </div>
@@ -54,13 +54,8 @@
   <div class="container">
     <div class="admin-card">
       <h3>Historique de mes dons</h3>
-      <p class="card-sub">Téléchargez votre facture ou consultez les photos de chaque distribution.</p>
-      <div style="overflow-x:auto;">
-        <table class="data-table">
-          <thead><tr><th>Réf.</th><th>Formule</th><th>Date</th><th>Montant</th><th>Statut</th><th></th></tr></thead>
-          <tbody id="historique-body"></tbody>
-        </table>
-      </div>
+      <p class="card-sub">Suivez chaque demande, téléchargez son reçu et retrouvez ses photos.</p>
+      <div class="don-list" id="historique"><p class="hint">Chargement de vos dons</p></div>
     </div>
   </div>
 </section>
@@ -71,7 +66,7 @@
       <span class="eyebrow">Mes souvenirs</span>
       <h2>Photos &amp; vidéos de mes dons</h2>
     </div>
-    <div class="gallery-grid" id="client-media-gallery"></div>
+    <div class="preuves" id="client-media-gallery"></div>
   </div>
 </section>
 
@@ -79,7 +74,7 @@
   <div class="container" style="max-width:680px;">
     <div class="wizard-panel">
       <h3>Laisser un avis sur mon expérience</h3>
-      <p class="hint" style="margin-bottom:20px;">Votre avis pourra être publié sur la page Avis après vérification, et vous pouvez le partager directement sur vos réseaux.</p>
+      <p class="hint" style="margin-bottom:20px;">Votre avis pourra être publié sur la page Avis après vérification.</p>
       <form id="client-avis-form">
         <div class="field">
           <label for="ca-ref">Concernant quel don ? (facultatif)</label>
@@ -99,10 +94,7 @@
         </div>
         <button type="submit" class="btn btn-gold btn-block">Envoyer mon avis</button>
       </form>
-      <div id="client-avis-confirm" style="display:none; margin-top:20px;">
-        <p style="color:var(--green); font-weight:600;">Merci ! Votre avis a été envoyé et sera publié après vérification.</p>
-        <div id="share-links" style="display:none; gap:10px;"></div>
-      </div>
+      <p id="client-avis-confirm" role="status" style="display:none; margin-top:20px; font-weight:600;"></p>
     </div>
   </div>
 </section>
@@ -116,14 +108,12 @@
     </div>
   </footer>
 
-<script src="../assets/js/store.js?v=20261231"></script>
-<script src="../assets/js/main.js?v=20261231"></script>
-<script src="../assets/js/compte.js?v=20261231"></script>
-<script>
-compteGuard();
-compteRenderHeader();
-compteRenderDashboard();
-compteInitAvisForm();
-</script>
+<script src="../assets/js/store.js?v=20261231b"></script>
+<script src="../assets/js/serveur.js?v=20261231b"></script>
+<script src="../assets/js/media.js?v=20261231b"></script>
+<script src="../assets/js/main.js?v=20261231b"></script>
+<script src="../assets/js/site.js?v=20261231b"></script>
+<script src="../assets/js/compte.js?v=20261231b"></script>
+<script>compteOuvrir();</script>
 </body>
 </html>
