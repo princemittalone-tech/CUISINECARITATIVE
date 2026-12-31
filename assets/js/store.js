@@ -7,7 +7,7 @@
    Aucune donnée n'est partagée entre appareils ou navigateurs.
    ============================================================ */
 
-const CC_DB_KEY = 'cc_db_v1';
+const CC_DB_KEY = 'cc_db_v2';
 
 const CC_SEED = {
   packages: [
@@ -21,31 +21,17 @@ const CC_SEED = {
     { id:'pk-tabaski', categorie:'religieux', tag:'Occasion religieuse', nom:'Aumône Tabaski', prix:80000, unite:'/ opération', beneficiaires:20, delai:'Le jour J', description:"Distribution de viande et vivres à l'occasion de la Tabaski.", actif:true, vedette:false },
     { id:'pk-surmesure', categorie:'surmesure', tag:'Sur-mesure', nom:'Formule sur-mesure', prix:10000, unite:'dès', beneficiaires:0, delai:'Variable', description:"Indiquez votre budget : nous calculons ce qu'il permet de réaliser.", actif:true, vedette:true },
   ],
-  commandes: [
-    { ref:'CC-482913', package:'Aumône funérailles', prix:60000, date:'2026-08-18', occasion:'Deuil / funérailles', zone:'Cadjèhoun', nom:'Rachida A.', contact:'rachida@email.com', canal:'email', statut:'Réalisée', creeLe:'2026-08-10' },
-    { ref:'CC-556201', package:'Panier repas x50 enfants', prix:45000, date:'2026-09-02', occasion:'Geste spontané', zone:'Akpakpa', nom:'Sandra M.', contact:'sandra@email.com', canal:'whatsapp', statut:'En préparation', creeLe:'2026-08-29' },
-    { ref:'CC-119284', package:'Aumône Ramadan', prix:70000, date:'2026-09-10', occasion:'Ramadan / Tabaski', zone:'Fidjrossè', nom:'Brice K.', contact:'brice@entreprise.bj', canal:'email', statut:'Confirmée', creeLe:'2026-09-01' },
-  ],
-  medias: [
-    { id:'md-1', ref:'CC-482913', type:'photo', label:'Distribution du 18 août', dataUrl:'', envoyeLe:'2026-08-19' },
-  ],
-  avis: [
-    { id:'av-1', nom:'Rachida A.', ref:'CC-482913', note:5, texte:"Cuisine Caritative a organisé la distribution en mon nom le jour même de l'enterrement. J'ai reçu les photos avant même de me reconnecter à internet.", publie:true, creeLe:'2026-08-20' },
-    { id:'av-2', nom:'Brice K.', ref:'CC-119284', note:5, texte:"Le rapport d'impact envoyé après chaque campagne facilite énormément notre communication interne.", publie:true, creeLe:'2026-09-03' },
-    { id:'av-3', nom:'Sandra M.', ref:'CC-556201', note:5, texte:"Je n'ai jamais eu un gros budget à donner, mais mon heure de salaire chaque mois s'additionne à celle de 127 autres personnes.", publie:true, creeLe:'2026-08-05' },
-  ],
-  comptes: [
-    { email:'rachida@email.com', nom:'Rachida A.', motdepasse:'demo1234' },
-  ],
+  commandes: [],
+  medias: [],
+  avis: [],
+  comptes: [],
   cagnottes: [
-    { id:'cg-ramadan', nom:'Ramadan — 50 familles', description:"Panier repas pour la rupture du jeûne, distribué à 50 familles du quartier.", objectif:500000, collecte:310000, contributeurs:128, actif:true },
-    { id:'cg-rentree', nom:'Rentrée scolaire', description:"Fournitures scolaires pour 80 enfants de familles suivies.", objectif:500000, collecte:190000, contributeurs:76, actif:true },
-    { id:'cg-inondations', nom:'Urgence inondations', description:"Vivres d'urgence pour le quartier lacustre touché par les inondations.", objectif:500000, collecte:405000, contributeurs:203, actif:true },
+    { id:'cg-ramadan', nom:'Ramadan 2027 : 50 familles', description:"Panier repas pour la rupture du jeûne, distribué à 50 familles du quartier.", objectif:500000, collecte:0, contributeurs:0, actif:true },
   ],
   dons_horaire: [],
   disponibilites: {},
   settings: {
-    whatsapp_paiement: 'https://wa.me/22900000000',
+    whatsapp_paiement: 'https://wa.me/22995047907',
     whatsapp_message: "Bonjour, je souhaite finaliser le paiement de mon don {ref} d'un montant de {montant}. Merci !",
   },
   notifications: [],

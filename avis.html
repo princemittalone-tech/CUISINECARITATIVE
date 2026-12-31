@@ -15,7 +15,7 @@
 <meta name="robots" content="index, follow">
 <meta name="description" content="Découvrez les avis de nos donateurs et partagez le vôtre après un don sur Cuisine Caritative.">
 <link rel="icon" href="assets/img/logo-icone.png">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261231">
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +37,7 @@
         </ul>
       </nav>
       <div class="header-cta">
-        <a href="compte/tableau-de-bord.html" class="btn btn-outline btn-sm btn-sm-hide">Mon espace</a>
+        <a href="suivi.html" class="btn btn-outline btn-sm btn-sm-hide">Suivre mon don</a>
         <a href="commande.html" class="btn btn-gold btn-sm">Faire un don</a>
         <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
@@ -90,12 +90,8 @@
           <label for="av-texte">Votre témoignage</label>
           <textarea id="av-texte" required placeholder="Racontez votre expérience…"></textarea>
         </div>
-        <button type="submit" class="btn btn-gold btn-block">Envoyer mon avis</button>
+        <button type="submit" class="btn btn-gold btn-block">Envoyer mon avis sur WhatsApp</button>
       </form>
-      <div id="avis-confirm" style="display:none; text-align:center; padding:20px 0;">
-        <h3>Merci pour votre témoignage !</h3>
-        <p>Il sera visible sur cette page dès qu'il aura été vérifié par notre équipe.</p>
-      </div>
     </div>
   </div>
 </section>
@@ -109,8 +105,8 @@
     </div>
   </footer>
 
-<script src="assets/js/store.js"></script>
-<script src="assets/js/main.js"></script>
+<script src="assets/js/store.js?v=20261231"></script>
+<script src="assets/js/main.js?v=20261231"></script>
 <script>
 function shareText(text){
   const url = location.origin + location.pathname.replace('avis.html','index.html');
@@ -119,7 +115,7 @@ function shareText(text){
 function renderAllAvis(){
   const el = document.getElementById('avis-list');
   const list = ccStore.getAvis(true);
-  if(!list.length){ el.innerHTML = '<p class="hint">Aucun avis publié pour le moment.</p>'; return; }
+  if(!list.length){ el.innerHTML = '<p class="hint">Les premiers avis seront publiés ici. Vous avez fait un don ? Le vôtre est le bienvenu.</p>'; return; }
   el.innerHTML = list.map(a => `
     <div class="testi-card">
       <p>« ${a.texte} »</p>
@@ -135,20 +131,7 @@ function renderAllAvis(){
 }
 document.addEventListener('DOMContentLoaded', () => {
   renderAllAvis();
-  document.getElementById('avis-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    ccStore.addAvis({
-      id: 'av-' + Date.now(),
-      nom: document.getElementById('av-nom').value,
-      ref: document.getElementById('av-ref').value,
-      note: parseInt(document.getElementById('av-note').value, 10),
-      texte: document.getElementById('av-texte').value,
-      publie: false, // vérifié par l'équipe avant publication
-      creeLe: new Date().toISOString().slice(0,10),
-    });
-    document.getElementById('avis-form').style.display = 'none';
-    document.getElementById('avis-confirm').style.display = 'block';
-  });
+  initWhatsAppForm('avis-form', "Bonjour Cuisine Caritative, voici mon avis. J'accepte qu'il soit publié sur le site.");
 });
 </script>
 </body>
