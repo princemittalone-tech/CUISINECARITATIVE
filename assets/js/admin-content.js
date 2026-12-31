@@ -203,7 +203,7 @@ function adminRenderActionList(){
         <span class="hint">${adminEsc([a.lieu, a.periode].filter(Boolean).join(' · ') || '—')}</span>
         <span class="status-pill ${a.type === 'video' ? 'status-preparation' : 'status-confirmee'}">${a.type === 'video' ? 'Vidéo' : 'Photo'}${a.annee ? ' · ' + adminEsc(a.annee) : ''}${(a.mediaId || a.videoUrl) ? '' : ' · illustration'}</span>
         <div class="media-card-actions">
-          <button type="button" class="btn btn-sm btn-blue" onclick="adminEditAction('${a.id}')">Modifier</button>
+          <button type="button" class="btn btn-sm btn-vert" onclick="adminEditAction('${a.id}')">Modifier</button>
           <button type="button" class="btn btn-sm btn-outline" onclick="adminDeleteAction('${a.id}')">Supprimer</button>
         </div>
       </div>
@@ -212,7 +212,7 @@ function adminRenderActionList(){
 }
 
 /* ============================================================
-   IMAGES DU SITE (emplacements des images synthétiques)
+   IMAGES DU SITE (emplacements des photos d'illustration)
    ============================================================ */
 function adminInitImages(){
   const custom = ccStore.getSiteImages();
@@ -223,14 +223,14 @@ function adminInitImages(){
       <div class="slot-preview" id="prev-${s.id}" style="background:url('../${s.defaut}') center/cover;"></div>
       <div class="slot-body">
         <h3>${adminEsc(s.label)}</h3>
-        <p class="hint">Page : <a href="../${s.page}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:600;">${adminEsc(s.page)}</a> ·
-          <span id="state-${s.id}">${c ? 'Image personnalisée' : 'Image synthétique d\'origine'}</span></p>
+        <p class="hint">Page : <a href="../${s.page}" target="_blank" rel="noopener" style="color:var(--vert-fonce);font-weight:600;">${adminEsc(s.page)}</a> ·
+          <span id="state-${s.id}">${c ? 'Image personnalisée' : 'Photo d\'illustration'}</span></p>
         <div class="field" style="margin-bottom:12px;">
           <label for="alt-${s.id}">Texte alternatif (pour les lecteurs d'écran)</label>
           <input type="text" id="alt-${s.id}" value="${adminEsc((c && c.alt) || '')}" placeholder="Décrivez l'image en quelques mots">
         </div>
         <div class="slot-actions">
-          <label class="btn btn-sm btn-blue" for="file-${s.id}">Choisir une image</label>
+          <label class="btn btn-sm btn-vert" for="file-${s.id}">Choisir une image</label>
           <input type="file" id="file-${s.id}" accept="image/*" hidden>
           <button type="button" class="btn btn-sm btn-outline" id="reset-${s.id}" ${c ? '' : 'disabled'}>Rétablir l'image d'origine</button>
         </div>
@@ -276,7 +276,7 @@ async function adminResetSlot(slotId){
   if(old && old.mediaId){ try{ await ccMedia.remove(old.mediaId); }catch(e){} }
   ccStore.setSiteImage(slotId, null);
   $id('prev-' + slotId).style.background = `url('../${slot.defaut}') center/cover`;
-  $id('state-' + slotId).textContent = "Image synthétique d'origine";
+  $id('state-' + slotId).textContent = "Photo d'illustration";
   $id('alt-' + slotId).value = '';
   $id('reset-' + slotId).disabled = true;
   adminToast("Image d'origine rétablie.");
@@ -512,7 +512,7 @@ function adminRenderArticleList(){
         <span class="hint">${fmt(a.date)}${a.auteur ? ' · ' + adminEsc(a.auteur) : ''}</span>
         <span class="status-pill ${a.publie ? 'status-realisee' : 'status-recue'}">${a.publie ? 'Publié' : 'Brouillon'}</span>
         <div class="media-card-actions">
-          <button type="button" class="btn btn-sm btn-blue" onclick="adminEditArticle('${a.id}')">Modifier</button>
+          <button type="button" class="btn btn-sm btn-vert" onclick="adminEditArticle('${a.id}')">Modifier</button>
           <button type="button" class="btn btn-sm btn-outline" onclick="adminToggleArticle('${a.id}')">${a.publie ? 'Dépublier' : 'Publier'}</button>
           <a class="btn btn-sm btn-outline" href="../article.html?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Voir</a>
           <button type="button" class="btn btn-sm btn-outline" onclick="adminDeleteArticle('${a.id}')">Supprimer</button>

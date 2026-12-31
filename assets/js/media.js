@@ -5,16 +5,31 @@
    sinon dans le navigateur (IndexedDB).
    ============================================================ */
 
-// Emplacements d'images personnalisables depuis l'admin (images « génératives »
-// placées sur le site). `defaut` = chemin depuis la racine du site.
+// Emplacements d'images que le gérant peut remplacer. `defaut` = photo d'illustration
+// (crédits dans mentions-legales.html), chemin depuis la racine du site.
 const CC_IMAGE_SLOTS = [
-  { id:'hero-accueil', label:"Accueil — visuel principal", page:'index.html', defaut:'assets/img/generative/hero-art.svg' },
-  { id:'hero-don-horaire', label:"« 1h de mon salaire » — visuel principal", page:'don-horaire.html', defaut:'assets/img/generative/tile-5.svg' },
-  { id:'hero-organisations', label:"Entreprises — visuel principal", page:'organisations.html', defaut:'assets/img/generative/tile-4.svg' },
-  { id:'hero-a-propos', label:"À propos — visuel principal", page:'a-propos.html', defaut:'assets/img/generative/tile-3.svg' },
-  { id:'compte-login', label:"Espace donateur — panneau de connexion", page:'compte/index.html', defaut:'assets/img/generative/login-art.svg' },
-  { id:'admin-login', label:"Espace gérant — fond de connexion", page:'admin/index.html', defaut:'assets/img/generative/login-art.svg' },
+  { id:'hero-accueil', label:"Accueil : grand plat", page:'index.html', defaut:'assets/img/photos/plat-riz-poulet.webp' },
+  { id:'formule-enfance', label:"Formules : repas pour enfants", page:'packages.html', defaut:'assets/img/photos/riz-haricots.webp' },
+  { id:'formule-famille', label:"Formules : vivres pour une famille", page:'packages.html', defaut:'assets/img/photos/haricots-secs.webp' },
+  { id:'formule-deuil', label:"Formules : funérailles", page:'packages.html', defaut:'assets/img/photos/plats-partages.webp' },
+  { id:'formule-religieux', label:"Formules : occasions religieuses", page:'packages.html', defaut:'assets/img/photos/dattes.webp' },
+  { id:'formule-surmesure', label:"Formules : sur mesure", page:'packages.html', defaut:'assets/img/photos/legumes-marche.webp' },
+  { id:'hero-don-horaire', label:"1h de mon salaire : visuel principal", page:'don-horaire.html', defaut:'assets/img/photos/haricots-tomate.webp' },
+  { id:'hero-organisations', label:"Entreprises : visuel principal", page:'organisations.html', defaut:'assets/img/photos/racines.webp' },
+  { id:'hero-a-propos', label:"À propos : visuel principal", page:'a-propos.html', defaut:'assets/img/photos/tomates.webp' },
+  { id:'compte-login', label:"Espace donateur : panneau de connexion", page:'compte/index.html', defaut:'assets/img/photos/legumes-marche.webp' },
+  { id:'admin-login', label:"Espace gérant : fond de connexion", page:'admin/index.html', defaut:'assets/img/photos/legumes-marche.webp' },
 ];
+
+// Attributs de la photo d'une formule, selon sa catégorie
+function ccPhotoFormule(p){
+  const slot = CC_IMAGE_SLOTS.find(s => s.id === 'formule-' + p.categorie) || CC_IMAGE_SLOTS.find(s => s.id === 'formule-surmesure');
+  // Deux formules voisines de la même catégorie n'ont pas la même photo d'illustration
+  const rang = ccStore.getPackages(false).filter(x => x.categorie === p.categorie).findIndex(x => x.id === p.id);
+  const autre = { enfance:'haricots-tomate', famille:'racines', deuil:'plat-riz-poulet', religieux:'brochettes' }[p.categorie];
+  const image = rang % 2 === 1 && autre ? `assets/img/photos/${autre}.webp` : slot.defaut;
+  return `data-slot="${slot.id}" style="background:url('${ccRacine()}${image}') center/cover"`;
+}
 
 const ccMedia = (function(){
   const DB_NAME = 'cc_media_v1';

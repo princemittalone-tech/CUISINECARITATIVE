@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1D5975">
+<meta name="theme-color" content="#1B4D2E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cuisine Caritative">
-<meta property="og:title" content="Avis des donateurs — Cuisine Caritative">
+<meta property="og:title" content="Avis des donateurs | Cuisine Caritative">
 <meta property="og:description" content="Découvrez les avis de nos donateurs et partagez le vôtre après un don sur Cuisine Caritative.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Avis des donateurs — Cuisine Caritative">
+<meta name="twitter:title" content="Avis des donateurs | Cuisine Caritative">
 <meta name="twitter:description" content="Découvrez les avis de nos donateurs et partagez le vôtre après un don sur Cuisine Caritative.">
-<title>Avis des donateurs — Cuisine Caritative</title>
+<title>Avis des donateurs | Cuisine Caritative</title>
 <meta name="robots" content="index, follow">
 <meta name="description" content="Découvrez les avis de nos donateurs et partagez le vôtre après un don sur Cuisine Caritative.">
 <link rel="icon" href="assets/img/logo-icone.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261231c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261231d">
 </head>
 <body>
   <header class="site-header">
@@ -38,16 +38,16 @@
       </nav>
       <div class="header-cta">
         <a href="compte/index.html" class="btn btn-outline btn-sm btn-sm-hide">Mon espace</a>
-        <a href="commande.html" class="btn btn-gold btn-sm">Faire un don</a>
+        <a href="commande.html" class="btn btn-accent btn-sm">Faire un don</a>
         <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
   </header>
 
-<section class="hero" style="padding-bottom:0;">
+<section class="hero">
   <div class="container">
     <div class="section-head center" style="margin:0 auto;">
-      <span class="eyebrow gold">Avis des donateurs</span>
+      <span class="eyebrow">Avis des donateurs</span>
       <h1>Ce que nos donateurs racontent, dans leurs mots</h1>
       <p class="lede" style="margin:0 auto;">Chaque avis est publié avec l'accord de son auteur. Vous avez fait un don ? Partagez votre expérience ci-dessous.</p>
     </div>
@@ -57,12 +57,12 @@
 <section class="bg-white section-tight">
   <div class="container">
     <div class="testi-row" id="avis-list">
-      <p class="hint">Chargement des avis…</p>
+      <p class="hint">Chargement des avis</p>
     </div>
   </div>
 </section>
 
-<section class="bg-blue-pale">
+<section class="bg-pale">
   <div class="container" style="max-width:680px;">
     <div class="wizard-panel">
       <h3>Laisser un avis</h3>
@@ -88,9 +88,9 @@
         </div>
         <div class="field">
           <label for="av-texte">Votre témoignage</label>
-          <textarea id="av-texte" required placeholder="Racontez votre expérience…"></textarea>
+          <textarea id="av-texte" required placeholder="Racontez votre expérience"></textarea>
         </div>
-        <button type="submit" class="btn btn-gold btn-block">Envoyer mon avis sur WhatsApp</button>
+        <button type="submit" class="btn btn-accent btn-block">Envoyer mon avis sur WhatsApp</button>
       </form>
     </div>
   </div>
@@ -100,20 +100,20 @@
     <div class="container">
       <div class="footer-bottom" style="border-top:none; padding-top:0;">
         <span id="footer-copyright">© 2026 Cuisine Caritative. Tous droits réservés.</span>
-        <a href="index.html" style="color:#C9C3B7;">Retour à l'accueil</a>
+        <a href="index.html" style="color:#BFD2C1;">Retour à l'accueil</a>
       </div>
     </div>
   </footer>
 
-<script src="assets/js/store.js?v=20261231c"></script>
-<script src="assets/js/serveur.js?v=20261231c"></script>
-<script src="assets/js/media.js?v=20261231c"></script>
-<script src="assets/js/main.js?v=20261231c"></script>
-<script src="assets/js/site.js?v=20261231c"></script>
+<script src="assets/js/store.js?v=20261231d"></script>
+<script src="assets/js/serveur.js?v=20261231d"></script>
+<script src="assets/js/media.js?v=20261231d"></script>
+<script src="assets/js/main.js?v=20261231d"></script>
+<script src="assets/js/site.js?v=20261231d"></script>
 <script>
 function shareText(text){
   const url = location.origin + location.pathname.replace('avis.html','index.html');
-  return encodeURIComponent(`« ${text} » — avis d'un donateur Cuisine Caritative. ${url}`);
+  return encodeURIComponent(`« ${text} », avis d'un donateur Cuisine Caritative. ${url}`);
 }
 function renderAllAvis(){
   const el = document.getElementById('avis-list');

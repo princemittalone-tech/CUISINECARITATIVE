@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1D5975">
+<meta name="theme-color" content="#1B4D2E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cuisine Caritative">
-<meta property="og:title" content="Accueil — Cuisine Caritative">
+<meta property="og:title" content="Accueil | Cuisine Caritative">
 <meta property="og:description" content="Cuisine Caritative transforme votre don en aumône préparée et distribuée à Cotonou, avec preuve photo et suivi en ligne.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Accueil — Cuisine Caritative">
+<meta name="twitter:title" content="Accueil | Cuisine Caritative">
 <meta name="twitter:description" content="Cuisine Caritative transforme votre don en aumône préparée et distribuée à Cotonou, avec preuve photo et suivi en ligne.">
-<title>Accueil — Cuisine Caritative</title>
+<title>Accueil | Cuisine Caritative</title>
 <meta name="robots" content="index, follow">
 <meta name="description" content="Cuisine Caritative transforme votre don en aumône préparée et distribuée à Cotonou, avec preuve photo et suivi en ligne.">
 <link rel="icon" href="assets/img/logo-icone.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261231c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261231d">
 </head>
 <body>
   <header class="site-header">
@@ -38,58 +38,74 @@
       </nav>
       <div class="header-cta">
         <a href="compte/index.html" class="btn btn-outline btn-sm btn-sm-hide">Mon espace</a>
-        <a href="commande.html" class="btn btn-gold btn-sm">Faire un don</a>
+        <a href="commande.html" class="btn btn-accent btn-sm">Faire un don</a>
         <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
   </header>
 
 
-<section class="hero">
+<section class="hero hero-accueil">
   <div class="container">
     <div class="hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow gold">Depuis 2020 · Cotonou, Bénin</span>
-        <h1>L'aumône, sans les contraintes.<br>L'impact, sans les intermédiaires.</h1>
-        <p class="lede">Vous voulez faire une bonne action mais vous n'avez ni le temps, ni les contacts, ni l'organisation pour préparer et distribuer des repas vous-même. Nous le faisons pour vous — et nous vous montrons le résultat.</p>
-        <div class="hero-cta-row">
-          <a href="commande.html" class="btn btn-gold">Faire une aumône</a>
-          <a href="don-horaire.html" class="btn btn-outline">Donner 1h de mon salaire</a>
-        </div>
+        <h1><span>L'<b class="mot-tomate">aumône</b>, sans les contraintes.</span> <span>L'<b class="mot-vert">impact</b>, sans les intermédiaires.</span></h1>
+        <p class="lede">Nous cuisinons et distribuons des repas à Cotonou en votre nom. Vous recevez les photos de votre don.</p>
+        <label class="budget-label" for="budget-accueil">Quel est votre budget ?</label>
+        <form class="budget-form" action="packages.html" method="get">
+          <input type="number" id="budget-accueil" name="budget" min="1000" step="500" inputmode="numeric" placeholder="50000 FCFA" required>
+          <button class="btn btn-accent" type="submit">Voir ma formule</button>
+        </form>
+        <p class="hero-liens"><a class="lien" href="don-horaire.html">Ou donner 1h de mon salaire</a></p>
         <div class="hero-stats" id="stats-accueil">
-          <div class="hero-stat"><b data-count="103400" data-suffix="+">103 400+</b><span>plats distribués depuis 2020</span></div>
-          <div class="hero-stat"><b data-count="1280" data-suffix="+">1 280+</b><span>familles soutenues</span></div>
+          <div class="hero-stat"><b data-count="103400" data-suffix="+">103 400+</b><span>plats distribués depuis 2020</span></div>
+          <div class="hero-stat"><b data-count="1280" data-suffix="+">1 280+</b><span>familles soutenues</span></div>
         </div>
       </div>
-      <div class="hero-visual" data-slot="hero-accueil" style="background:url('assets/img/generative/hero-art.svg') center/cover;">
-        <img src="assets/img/logo-icone.png" alt="" style="width:38%;">
+      <div class="hero-plats">
+        <div class="hero-visual" data-slot="hero-accueil" role="img" aria-label="Plat de riz au poulet et aux légumes" style="background:url('assets/img/photos/plat-riz-poulet.webp') center/cover;"></div>
+        <div class="plat-petit" aria-hidden="true"></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section-tight">
+<section class="bg-pale section-tight">
   <div class="container">
-    <p class="partners-strip">
-      <span>Entreprise de services solidaires</span>
-      <span>Paiement Mobile Money</span>
-      <span>Preuve photo systématique</span>
-      <span>Suivi de commande</span>
-    </p>
+    <div class="tete-ligne"><h2>Pour quelle occasion donnez-vous ?</h2></div>
+    <div class="occasions">
+      <a class="occasion" href="packages.html?categorie=enfance"><i data-slot="formule-enfance" style="background-image:url('assets/img/photos/riz-haricots.webp')"></i><span>Repas pour enfants</span></a>
+      <a class="occasion" href="packages.html?categorie=famille"><i data-slot="formule-famille" style="background-image:url('assets/img/photos/haricots-secs.webp')"></i><span>Vivres pour une famille</span></a>
+      <a class="occasion" href="packages.html?categorie=deuil"><i data-slot="formule-deuil" style="background-image:url('assets/img/photos/plats-partages.webp')"></i><span>Funérailles et hommage</span></a>
+      <a class="occasion" href="packages.html?categorie=religieux"><i data-slot="formule-religieux" style="background-image:url('assets/img/photos/dattes.webp')"></i><span>Ramadan et Tabaski</span></a>
+      <a class="occasion" href="packages.html?categorie=surmesure"><i data-slot="formule-surmesure" style="background-image:url('assets/img/photos/legumes-marche.webp')"></i><span>Sur mesure</span></a>
+    </div>
   </div>
 </section>
 
 <section class="bg-white">
   <div class="container">
-    <div class="section-head center">
+    <div class="tete-ligne">
+      <h2>Nos formules</h2>
+      <a href="packages.html" class="lien">Voir toutes les formules</a>
+    </div>
+    <div class="pkg-grid" id="home-pkg-grid">
+      <p class="hint">Chargement des formules</p>
+    </div>
+  </div>
+</section>
+
+<section class="bg-white" style="padding-top:0;">
+  <div class="container">
+    <div class="tete-ligne">
       <h2>Un geste que vous pilotez depuis votre téléphone</h2>
-      <p>Le même service qui se faisait jusqu'ici par appel ou WhatsApp, désormais accessible en trois étapes claires.</p>
+      <a href="comment-ca-marche.html" class="lien">Voir le détail des étapes</a>
     </div>
     <div class="steps-row">
       <div class="step-card">
         <span class="step-num">1</span>
         <h3>Choisissez votre formule</h3>
-        <p>Un package prêt à l'emploi ou un budget libre — nous calculons automatiquement ce qu'il permet de faire.</p>
+        <p>Une formule prête ou un budget libre : nous vous disons ce qu'il permet de faire.</p>
       </div>
       <div class="step-card">
         <span class="step-num">2</span>
@@ -99,42 +115,26 @@
       <div class="step-card">
         <span class="step-num">3</span>
         <h3>Recevez la preuve</h3>
-        <p>Notre équipe terrain prépare et distribue, puis vous envoie photos ou vidéos de votre don réalisé.</p>
+        <p>Notre équipe prépare et distribue, puis vous envoie les photos ou vidéos de votre don.</p>
       </div>
     </div>
-    <div class="text-center" style="margin-top:36px;">
-      <a href="comment-ca-marche.html" class="btn btn-outline">Voir le détail des étapes</a>
-    </div>
   </div>
 </section>
 
-<section class="bg-blue-pale">
+<section class="bg-pale">
   <div class="container">
-    <div class="section-head">
-      <h2>Des packages pensés pour chaque occasion</h2>
-    </div>
-    <div class="pkg-grid" id="home-pkg-grid">
-      <p class="hint">Chargement des formules…</p>
-    </div>
-    <div class="text-center" style="margin-top:36px;">
-      <a href="packages.html" class="btn btn-outline">Voir tous les packages</a>
-    </div>
-  </div>
-</section>
-
-<section class="bg-white">
-  <div class="container">
-    <div class="grid-2">
+    <div class="bandeau-photo">
       <div>
-        <h2>Et si votre générosité se mesurait en heures, pas en montant ?</h2>
-        <p>Indiquez votre revenu horaire, nous calculons l'équivalent et le versons directement à une cagnotte en cours — Ramadan, rentrée scolaire, urgence climatique. Pas besoin de grand budget pour avoir un vrai impact.</p>
-        <a href="don-horaire.html" class="btn btn-gold">Calculer mon heure</a>
+        <h2>Et si vous donniez une heure de votre salaire ?</h2>
+        <p>Indiquez votre revenu horaire. Nous calculons le montant et le versons à une cagnotte en cours. Pas besoin d'un grand budget pour aider.</p>
+        <a href="don-horaire.html" class="btn btn-accent" style="margin-top:12px;">Calculer mon heure</a>
       </div>
-      <div class="pot-card">
-        <span class="eyebrow gold">Prochaine cagnotte</span>
-        <h3>Ramadan 2027 : 50 familles</h3>
-        <p>Un panier repas pour la rupture du jeûne, distribué à 50 familles du quartier.</p>
-        <p class="chip-count" style="margin-top:16px;">Objectif : <b>500 000 FCFA</b></p>
+      <div class="bandeau-image">
+        <div class="pot-card" id="home-cagnotte">
+          <h3>Ramadan 2027 : 50 familles</h3>
+          <p>Un panier repas pour la rupture du jeûne, distribué à 50 familles du quartier.</p>
+          <p class="chip-count" style="margin:0;">Objectif : <b>500 000 FCFA</b></p>
+        </div>
       </div>
     </div>
   </div>
@@ -142,25 +142,18 @@
 
 <section class="bg-white">
   <div class="container">
-    <div class="section-head center">
-      <h2>La confiance se construit, elle ne se déclare pas</h2>
+    <div class="tete-ligne"><h2>La confiance se construit, elle ne se déclare pas</h2></div>
+    <div class="garanties">
+      <div class="garantie"><svg class="ico" aria-hidden="true"><use href="assets/img/icones.svg#shield-check"/></svg><div><h3>Transparence financière</h3><p>Vous savez ce que votre don finance, et vous recevez la preuve de sa réalisation.</p></div></div>
+      <div class="garantie"><svg class="ico" aria-hidden="true"><use href="assets/img/icones.svg#heart"/></svg><div><h3>Dignité des bénéficiaires</h3><p>Visages floutés sans autorisation, aucune image misérabiliste.</p></div></div>
+      <div class="garantie"><svg class="ico" aria-hidden="true"><use href="assets/img/icones.svg#eye"/></svg><div><h3>Vérification des besoins</h3><p>Familles identifiées avec des leaders de quartier, des écoles et des ONG locales.</p></div></div>
     </div>
-    <div class="pkg-grid">
-      <div class="badge-dignite"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4z"/></svg><div><h3 style="margin-bottom:6px;">Transparence financière</h3><p>Vous savez ce que votre don finance, et vous recevez la preuve de sa réalisation.</p></div></div>
-      <div class="badge-dignite"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.5 8.1 2.3 4 6.2 4c2 0 3.6 1.1 4.4 2.6C11.4 5.1 13 4 15 4c3.9 0 5.7 4.1 4.2 7.7C19.5 16.4 12 21 12 21z"/></svg><div><h3 style="margin-bottom:6px;">Dignité des bénéficiaires</h3><p>Visages floutés sans autorisation, aucune image misérabiliste.</p></div></div>
-      <div class="badge-dignite"><svg viewBox="0 0 24 24"><path d="M12 5c-5.5 0-9.5 4.5-11 7 1.5 2.5 5.5 7 11 7s9.5-4.5 11-7c-1.5-2.5-5.5-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><div><h3 style="margin-bottom:6px;">Vérification des besoins</h3><p>Familles identifiées avec des leaders de quartier, écoles et ONG locales.</p></div></div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <div class="cta-banner">
+    <div class="cta-banner" style="margin-top:64px;">
       <div>
-        <h2>Prêt·e à faire votre premier don ?</h2>
-        <p>Trois minutes suffisent pour programmer une aumône et recevoir votre numéro de suivi.</p>
+        <h2>Prêt à faire votre premier don ?</h2>
+        <p>Trois minutes suffisent pour le programmer et recevoir votre numéro de suivi.</p>
       </div>
-      <a href="commande.html" class="btn btn-gold">Faire une aumône maintenant</a>
+      <a href="commande.html" class="btn btn-accent">Faire une aumône</a>
     </div>
   </div>
 </section>
@@ -203,15 +196,16 @@
       </div>
       <div class="footer-bottom">
         <span id="footer-copyright">© 2026 Cuisine Caritative. Tous droits réservés.</span>
+        <a href="mentions-legales.html#credits-photos">Photos d'illustration : crédits</a>
         <span id="footer-signature">Fait avec soin à Cotonou 🇧🇯</span>
       </div>
     </div>
   </footer>
 
-<script src="assets/js/store.js?v=20261231c"></script>
-<script src="assets/js/serveur.js?v=20261231c"></script>
-<script src="assets/js/media.js?v=20261231c"></script>
-<script src="assets/js/main.js?v=20261231c"></script>
-<script src="assets/js/site.js?v=20261231c"></script>
+<script src="assets/js/store.js?v=20261231d"></script>
+<script src="assets/js/serveur.js?v=20261231d"></script>
+<script src="assets/js/media.js?v=20261231d"></script>
+<script src="assets/js/main.js?v=20261231d"></script>
+<script src="assets/js/site.js?v=20261231d"></script>
 </body>
 </html>

@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1D5975">
+<meta name="theme-color" content="#1B4D2E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cuisine Caritative">
-<meta property="og:title" content="Nos packages — Cuisine Caritative">
+<meta property="og:title" content="Nos packages | Cuisine Caritative">
 <meta property="og:description" content="Catalogue des formules de don Cuisine Caritative : panier repas, aide durable, aumône funérailles, occasions religieuses et formule sur-mesure.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Nos packages — Cuisine Caritative">
+<meta name="twitter:title" content="Nos packages | Cuisine Caritative">
 <meta name="twitter:description" content="Catalogue des formules de don Cuisine Caritative : panier repas, aide durable, aumône funérailles, occasions religieuses et formule sur-mesure.">
-<title>Nos packages — Cuisine Caritative</title>
+<title>Nos packages | Cuisine Caritative</title>
 <meta name="robots" content="index, follow">
 <meta name="description" content="Catalogue des formules de don Cuisine Caritative : panier repas, aide durable, aumône funérailles, occasions religieuses et formule sur-mesure.">
 <link rel="icon" href="assets/img/logo-icone.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261231c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261231d">
 </head>
 <body>
   <header class="site-header">
@@ -38,17 +38,17 @@
       </nav>
       <div class="header-cta">
         <a href="compte/index.html" class="btn btn-outline btn-sm btn-sm-hide">Mon espace</a>
-        <a href="commande.html" class="btn btn-gold btn-sm">Faire un don</a>
+        <a href="commande.html" class="btn btn-accent btn-sm">Faire un don</a>
         <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
   </header>
 
 
-<section class="hero" style="padding-bottom:0;">
+<section class="hero">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow gold">Nos packages</span>
+      <span class="eyebrow">Nos packages</span>
       <h1>Choisissez une formule, ou laissez-nous calculer la vôtre</h1>
       <p class="lede">Chaque formule indique le nombre de bénéficiaires, le contenu et le délai de réalisation. Vous pouvez aussi entrer un budget libre pour une proposition sur-mesure.</p>
     </div>
@@ -58,7 +58,6 @@
 <section class="bg-white section-tight">
   <div class="container">
     <div class="calc-panel" style="margin-bottom:56px;">
-      <span class="eyebrow">Configurateur de don</span>
       <h3>Quel est votre budget ?</h3>
       <p>Indiquez un montant : nous vous suggérons la formule la plus adaptée.</p>
       <div class="field-row" style="align-items:end;">
@@ -66,9 +65,9 @@
           <label for="budget-input">Votre budget (FCFA)</label>
           <input type="number" id="budget-input" placeholder="Ex : 50000" min="0" step="1000">
         </div>
-        <button class="btn btn-blue" id="budget-btn" type="button" style="height:52px;">Voir les formules adaptées</button>
+        <button class="btn btn-vert" id="budget-btn" type="button" style="height:52px;">Voir les formules adaptées</button>
       </div>
-      <p id="budget-result" class="hint" style="margin-top:16px;"></p>
+      <p id="budget-result" role="status" style="margin:16px 0 0;"></p>
     </div>
 
     <div class="filters-bar">
@@ -81,14 +80,14 @@
     </div>
 
     <div class="pkg-grid" id="pkg-grid">
-      <p class="hint">Chargement des formules…</p>
+      <p class="hint">Chargement des formules</p>
     </div>
   </div>
 </section>
 
-<section class="bg-blue-pale">
+<section class="bg-pale">
   <div class="container">
-    <div class="cta-banner" style="background:linear-gradient(120deg,var(--gold-deep),var(--gold));">
+    <div class="cta-banner" >
       <div>
         <h2>Vous représentez une entreprise ou une organisation ?</h2>
         <p>Nous concevons des campagnes RSE récurrentes avec rapport d'impact fourni après chaque opération.</p>
@@ -108,11 +107,20 @@ document.getElementById('budget-btn').addEventListener('click', () => {
   } else if(val < 55000){
     result.innerHTML = `Avec <b>${val.toLocaleString('fr-FR')} FCFA</b>, vous pouvez financer un <a href="commande.html?package=Panier%20repas%20x50%20enfants&prix=${val}">panier repas pour environ 50 enfants</a>.`;
   } else if(val < 100000){
-    result.innerHTML = `Avec <b>${val.toLocaleString('fr-FR')} FCFA</b>, une <a href="commande.html?package=Aumône%20funérailles&prix=${val}">aumône funérailles</a> ou un <a href="commande.html?package=Panier%20repas%20x100%20enfants&prix=${val}">panier repas x100</a> sont accessibles.</a>`;
+    result.innerHTML = `Avec <b>${val.toLocaleString('fr-FR')} FCFA</b>, une <a href="commande.html?package=Aumône%20funérailles&prix=${val}">aumône funérailles</a> ou un <a href="commande.html?package=Panier%20repas%20x100%20enfants&prix=${val}">panier repas x100</a> sont accessibles.`;
   } else {
     result.innerHTML = `Avec <b>${val.toLocaleString('fr-FR')} FCFA</b>, nous pouvons construire une opération sur-mesure. <a href="commande.html?package=Formule%20sur-mesure&prix=${val}">Démarrer ma commande</a> ou <a href="contact.html">nous contacter</a> pour un devis détaillé.`;
   }
 });
+
+// Arrivée depuis l'accueil : ?budget=50000 ou ?categorie=deuil
+const choix = new URLSearchParams(location.search);
+if(Number(choix.get('budget')) > 0){
+  document.getElementById('budget-input').value = Number(choix.get('budget'));
+  document.getElementById('budget-btn').click();
+}
+const puce = document.querySelector(`.filter-chip[data-filter="${CSS.escape(choix.get('categorie') || 'all')}"]`);
+if(puce) document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === puce));
 </script>
 
   <footer class="site-footer">
@@ -153,15 +161,16 @@ document.getElementById('budget-btn').addEventListener('click', () => {
       </div>
       <div class="footer-bottom">
         <span id="footer-copyright">© 2026 Cuisine Caritative. Tous droits réservés.</span>
+        <a href="mentions-legales.html#credits-photos">Photos d'illustration : crédits</a>
         <span id="footer-signature">Fait avec soin à Cotonou 🇧🇯</span>
       </div>
     </div>
   </footer>
 
-<script src="assets/js/store.js?v=20261231c"></script>
-<script src="assets/js/serveur.js?v=20261231c"></script>
-<script src="assets/js/media.js?v=20261231c"></script>
-<script src="assets/js/main.js?v=20261231c"></script>
-<script src="assets/js/site.js?v=20261231c"></script>
+<script src="assets/js/store.js?v=20261231d"></script>
+<script src="assets/js/serveur.js?v=20261231d"></script>
+<script src="assets/js/media.js?v=20261231d"></script>
+<script src="assets/js/main.js?v=20261231d"></script>
+<script src="assets/js/site.js?v=20261231d"></script>
 </body>
 </html>

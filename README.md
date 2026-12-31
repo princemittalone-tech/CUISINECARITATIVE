@@ -72,15 +72,15 @@ le détail complet des fonctionnalités, les identifiants de démonstration, et 
 limites importantes à connaître avant une mise en production (ces espaces utilisent le stockage
 local du navigateur, pas une vraie base de données partagée).
 
-## Passe design (UI/UX, art génératif, responsive)
+## Design (UI/UX, photos, responsive)
 
-- **Palette et typographie** appliquées de façon cohérente sur tout le site à partir de vos logos
-  (bleu #2888BA, accent doré, vert de confiance ; Fredoka pour les titres, Work Sans pour le texte).
-- **Art génératif** : `generate_art.py` produit des compositions abstraites procédurales (formes
-  organiques + nuages de points) dans la palette de marque, utilisées dans les visuels de hero, la
-  galerie, le blog et les écrans de connexion. Ce sont des placeholders assumés — relancez le script
-  pour de nouvelles variantes, ou remplacez-les par vos photos réelles / des images IA validées une
-  fois le style approuvé. Fichiers dans `assets/img/generative/`.
+- **Palette et typographie** : vert de marché, accent tomate, jaune maïs ; Barlow Condensed pour les
+  titres, Barlow pour le texte. Les variables sont en haut de `assets/css/style.css`.
+- **Photos** : `assets/img/photos/` contient des photos d'illustration sous licence CC BY 2.0. Leurs
+  crédits sont obligatoires et se trouvent dans `mentions-legales.html`. Elles ne doivent jamais être
+  présentées comme de vraies distributions : la galerie « Nos actions » reste en couleur unie sans photo.
+  Le gérant peut les remplacer dans « Images du site ».
+- **Icônes** : `assets/img/icones.svg` (Lucide, licence ISC).
 - **Responsive** : toutes les grilles (packages, galerie, blog, statistiques, formulaires) ont été
   reconstruites en flexbox avec des largeurs de base plutôt que des paliers fixes, pour un
   réagencement naturel à n'importe quelle largeur d'écran — testé et vérifié à 390px (mobile),
@@ -109,7 +109,7 @@ code actuel simule leur comportement pour que vous puissiez valider l'expérienc
 2. **Back-office de gestion des commandes** pour votre équipe terrain (liste triée par date, upload photos/vidéos) — déjà présent dans l'espace admin, à connecter à une vraie base partagée.
 3. **Envoi automatique des confirmations et des preuves** par email/WhatsApp (actuellement, le client va lui-même chercher ses preuves sur le site).
 4. **Suivi de commande connecté à une vraie base de données partagée entre appareils** (actuellement les données vivent dans le navigateur, voir `README-admin.md`).
-5. **Vos vraies photos et vidéos** en remplacement des tuiles d'art génératif de `galerie.html` — c'est,
+5. **Vos vraies photos et vidéos** en complément dans `galerie.html` — c'est,
    comme indiqué dans le plan initial, votre plus grand actif de crédibilité.
 6. **Comptes donateurs et dons récurrents automatisés** — les comptes existent déjà ; il manque l'automatisation du renouvellement mensuel réel.
 

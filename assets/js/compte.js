@@ -39,6 +39,30 @@ function compteInitAcces(){
 }
 
 /* ---------- Tableau de bord ---------- */
+const compteFormule = (d) => ccStore.getPackages(false).find(p => p.nom === d.package) || { categorie: d.type === 'heure' ? 'religieux' : 'surmesure' };
+const COMPTE_ETAPES = [['Reçue', 'Demande reçue'], ['Confirmée', 'Date et paiement confirmés'], ['En préparation', 'Repas en préparation'], ['Réalisée', 'Distribution réalisée']];
+
+function compteAfficherFormules(){ renderPackageGrid('compte-pkg-grid', { featuredOnly: true, limit: 2 }); }
+document.addEventListener('cc:maj', compteAfficherFormules);
+
+// Panneau de droite : le don en cours, ou à défaut le dernier
+function compteAfficherSuivi(){
+  const box = document.getElementById('don-suivi'), dons = compteDonnees.dons;
+  const d = dons.find(x => x.statut !== 'Réalisée') || dons[0];
+  if(!d){ box.hidden = true; return; }
+  const statut = ({ 'Reçu':'Reçue', 'Confirmé':'Confirmée', 'Réalisé':'Réalisée' })[d.statut] || d.statut;
+  const rang = Math.max(0, COMPTE_ETAPES.findIndex(e => e[0] === statut));
+  const ligne = (icone, texte) => texte ? `<li>${ccIcone(icone)}<span>${compteEsc(texte)}</span></li>` : '';
+  box.innerHTML = `
+    <h2>${rang === 3 ? 'Mon dernier don' : 'Mon don en cours'}</h2>
+    <div class="aside-photo" ${ccPhotoFormule(compteFormule(d))}></div>
+    <h3>${compteEsc(compteTitre(d))}</h3>
+    <ul>${ligne('tag', d.ref)}${ligne('calendar-days', compteDate(d.date))}${ligne('map-pin', d.zone)}</ul>
+    <ol class="suivi-etapes">${COMPTE_ETAPES.map((e, i) => `<li class="${i <= rang ? 'fait' : ''}"${i === rang ? ' aria-current="step"' : ''}>${e[1]}</li>`).join('')}</ol>
+    <p class="aside-total"><span>Total</span><b>${ccFormatFcfa(compteMontant(d))}</b></p>`;
+  ccMedia.applySlots(box);
+}
+
 let compteDonnees = null;
 
 async function compteOuvrir(){
@@ -54,9 +78,12 @@ async function compteOuvrir(){
     return;
   }
   document.getElementById('client-name').textContent = compteDonnees.nom;
+  document.getElementById('client-initiale').textContent = (compteDonnees.nom || '').trim().charAt(0).toUpperCase();
   document.getElementById('client-email').textContent = compteDonnees.contact;
   compteAfficherDons();
+  compteAfficherSuivi();
   compteInitAvis();
+  compteAfficherFormules();
   document.getElementById('logout-link').addEventListener('click', async (e) => {
     e.preventDefault();
     await ccServeur.appel('POST', 'deconnexion-donateur', {}).catch(() => {});
@@ -84,7 +111,8 @@ function compteAfficherDons(){
   document.getElementById('historique').innerHTML = dons.length ? dons.map(d => {
     const photos = medias.filter(m => m.ref === d.ref).length;
     return `<article class="don-card">
-      <div>
+      <div class="don-photo" ${ccPhotoFormule(compteFormule(d))}></div>
+      <div class="don-infos">
         <h3>${compteEsc(compteTitre(d))}</h3>
         <p>${compteEsc(d.ref)}${d.date ? ' · prévu le ' + compteDate(d.date) : ' · demandé le ' + compteDate(d.creeLe)}${d.zone ? ' · ' + compteEsc(d.zone) : ''}</p>
         <p style="margin-top:10px;"><span class="status-pill ${compteStatut(d.statut)}">${compteEsc(d.statut)}</span></p>
@@ -93,11 +121,12 @@ function compteAfficherDons(){
         <p class="don-montant">${ccFormatFcfa(compteMontant(d))}</p>
         <div class="don-actions" style="margin-top:10px;">
           <button type="button" class="btn btn-sm btn-outline" data-recu="${compteEsc(d.ref)}">${compteConfirme(d) ? 'Reçu' : 'Récapitulatif'}</button>
-          ${photos ? `<a class="btn btn-sm btn-blue" href="#media-section">${photos} photo${photos > 1 ? 's' : ''} ou vidéo${photos > 1 ? 's' : ''}</a>` : ''}
+          ${photos ? `<a class="btn btn-sm btn-vert" href="#media-section">${photos} photo${photos > 1 ? 's' : ''} ou vidéo${photos > 1 ? 's' : ''}</a>` : ''}
         </div>
       </div>
     </article>`;
-  }).join('') : `<div class="don-vide"><h3>Aucun don pour le moment</h3><p>Vos prochains dons apparaîtront ici dès que vous les ferez en étant connecté.</p><a href="/commande.html" class="btn btn-gold">Faire un premier don</a></div>`;
+  }).join('') : `<div class="don-vide"><h3>Aucun don pour le moment</h3><p>Vos prochains dons apparaîtront ici dès que vous les ferez en étant connecté.</p><a href="/commande.html" class="btn btn-accent">Faire un premier don</a></div>`;
+  ccMedia.applySlots(document.getElementById('historique'));
   document.querySelectorAll('[data-recu]').forEach(b => b.addEventListener('click', () => compteRecu(b.getAttribute('data-recu'))));
 
   const gal = document.getElementById('client-media-gallery');
@@ -115,7 +144,7 @@ function compteRecu(ref){
   const ok = compteConfirme(d), e = compteEsc;
   const ligne = (a, b) => b ? `<tr><td>${a}</td><td>${e(b)}</td></tr>` : '';
   ccDownloadText(`${ok ? 'recu' : 'recapitulatif'}-${ref}.html`, `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${ok ? 'Reçu' : 'Récapitulatif'} ${e(ref)}</title>
-<style>body{font-family:Arial,sans-serif;color:#1C1A16;max-width:700px;margin:40px auto;padding:0 20px}h1{color:#1D5975;font-size:1.4rem}table{width:100%;border-collapse:collapse;margin-top:24px}td{padding:10px;border-bottom:1px solid #eee}.total td{font-weight:bold;font-size:1.1rem;color:#1D5975}</style></head><body>
+<style>body{font-family:Arial,sans-serif;color:#1C1A16;max-width:700px;margin:40px auto;padding:0 20px}h1{color:#1B4D2E;font-size:1.4rem}table{width:100%;border-collapse:collapse;margin-top:24px}td{padding:10px;border-bottom:1px solid #eee}.total td{font-weight:bold;font-size:1.1rem;color:#1B4D2E}</style></head><body>
 <h1>Cuisine Caritative</h1><p>Cotonou, Bénin<br>contact@cuisinecaritative.bj</p>
 <p><b>${ok ? 'Reçu de don' : 'Récapitulatif de demande de don'}</b><br>Référence ${e(ref)}, le ${compteDate(d.creeLe)}</p>
 <table>${ligne('Don', compteTitre(d))}${ligne('Date de distribution', compteDate(d.date))}${ligne('Occasion', d.occasion)}${ligne('Zone', d.zone)}${ligne('Donateur', d.nom)}${ligne('Statut', d.statut)}<tr class="total"><td>Montant</td><td>${ccFormatFcfa(compteMontant(d))}</td></tr></table>

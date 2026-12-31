@@ -6,25 +6,25 @@ const $id = (id) => document.getElementById(id);
 
 const ADMIN_NAV = [
   { group:'Activité' },
-  { href:'dashboard.html', label:'Tableau de bord', icon:'📊' },
-  { href:'commandes.html', label:'Commandes', icon:'🧾' },
-  { href:'dons-horaire.html', label:'Dons "1h de salaire"', icon:'⏱️' },
-  { href:'agenda.html', label:'Agenda', icon:'📅' },
+  { href:'dashboard.html', label:'Tableau de bord', icon:'layout-dashboard' },
+  { href:'commandes.html', label:'Commandes', icon:'receipt-text' },
+  { href:'dons-horaire.html', label:'Dons "1h de salaire"', icon:'clock' },
+  { href:'agenda.html', label:'Agenda', icon:'calendar-days' },
   { group:'Offre' },
-  { href:'packages.html', label:'Packages & prix', icon:'💰' },
-  { href:'cagnottes.html', label:'Cagnottes (1h)', icon:'🤝' },
+  { href:'packages.html', label:'Packages & prix', icon:'tag' },
+  { href:'cagnottes.html', label:'Cagnottes (1h)', icon:'hand-coins' },
   { group:'Contenu du site' },
-  { href:'actions.html', label:'Nos actions (galerie)', icon:'📷' },
-  { href:'articles.html', label:'Blog', icon:'📰' },
-  { href:'statistiques.html', label:'Statistiques affichées', icon:'🔢' },
-  { href:'contenu.html', label:'À propos, contacts, réseaux', icon:'✏️' },
-  { href:'images.html', label:'Images du site', icon:'🖼️' },
+  { href:'actions.html', label:'Nos actions (galerie)', icon:'camera' },
+  { href:'articles.html', label:'Blog', icon:'newspaper' },
+  { href:'statistiques.html', label:'Statistiques affichées', icon:'chart-column' },
+  { href:'contenu.html', label:'À propos, contacts, réseaux', icon:'pencil' },
+  { href:'images.html', label:'Images du site', icon:'image' },
   { group:'Relation clients' },
-  { href:'medias.html', label:'Preuves aux clients', icon:'📤' },
-  { href:'avis.html', label:'Avis clients', icon:'💬' },
+  { href:'medias.html', label:'Preuves aux clients', icon:'send' },
+  { href:'avis.html', label:'Avis clients', icon:'message-circle' },
   { group:'Réglages' },
-  { href:'parametres.html', label:'Paramètres', icon:'⚙️' },
-  { href:'export.html', label:'Export des données', icon:'⬇️' },
+  { href:'parametres.html', label:'Paramètres', icon:'settings' },
+  { href:'export.html', label:'Export des données', icon:'download' },
 ];
 
 // Les pages du gérant sont servies sans « .html » : le dossier reste /admin/
@@ -41,14 +41,13 @@ async function adminOuvrir(rendre){
 function adminRenderShell(activeHref, title, subtitle){
   const navHtml = ADMIN_NAV.map(item => item.group
     ? `<div class="admin-group">${item.group}</div>`
-    : `<a href="${item.href}" class="${item.href===activeHref?'active':''}">${item.icon} ${item.label}</a>`).join('');
+    : `<a href="${item.href}" class="${item.href===activeHref?'active':''}">${ccIcone(item.icon)} ${item.label}</a>`).join('');
   document.getElementById('admin-sidebar').innerHTML = `
-    <div class="brand-mini"><img src="../assets/img/logo-icone.png" alt=""><span>Admin</span></div>
+    <div class="brand-mini"><img src="../assets/img/logo-icone.png" alt=""><span>Espace gérant</span></div>
     <nav class="admin-nav">${navHtml}</nav>
     <div class="admin-foot">
       <p id="admin-etat" class="admin-etat" role="status"></p>
-      <a href="../index.html">← Voir le site public</a><br><br>
-      <a href="#" id="admin-logout">Se déconnecter</a>
+      <a href="#" id="admin-logout">${ccIcone('log-out')} Se déconnecter</a>
     </div>`;
   document.getElementById('admin-title').textContent = title;
   if(subtitle) document.getElementById('admin-subtitle').textContent = subtitle;
@@ -142,7 +141,7 @@ function adminRenderPackages(){
       <td style="text-align:center;"><input type="checkbox" class="f-actif" ${p.actif?'checked':''}></td>
       <td style="text-align:center;"><input type="checkbox" class="f-vedette" ${p.vedette?'checked':''}></td>
       <td>
-        <button class="btn btn-sm btn-blue f-save">Enregistrer</button>
+        <button class="btn btn-sm btn-vert f-save">Enregistrer</button>
         <button class="btn btn-sm btn-outline f-delete">Suppr.</button>
       </td>
     </tr>`).join('');
@@ -260,7 +259,7 @@ function adminRenderAvis(){
       <td style="max-width:360px;">${adminEsc(a.texte)}</td>
       <td>${'★'.repeat(a.note||5)}</td>
       <td><span class="status-pill ${a.publie?'status-realisee':'status-recue'}">${a.publie?'Publié':'En attente'}</span></td>
-      <td><button class="btn btn-sm ${a.publie?'btn-outline':'btn-blue'}" data-id="${a.id}" data-next="${!a.publie}">${a.publie?'Dépublier':'Publier'}</button></td>
+      <td><button class="btn btn-sm ${a.publie?'btn-outline':'btn-vert'}" data-id="${a.id}" data-next="${!a.publie}">${a.publie?'Dépublier':'Publier'}</button></td>
     </tr>`).join('') : '<tr><td colspan="5" class="hint">Aucun avis pour le moment.</td></tr>';
 
   tbody.querySelectorAll('button[data-id]').forEach(btn => {
@@ -316,7 +315,7 @@ function adminRenderCagnottes(){
       <td><input type="number" class="f-contrib" value="${cg.contributeurs}" min="0"></td>
       <td style="text-align:center;"><input type="checkbox" class="f-actif" ${cg.actif?'checked':''}></td>
       <td>
-        <button class="btn btn-sm btn-blue f-save">Enregistrer</button>
+        <button class="btn btn-sm btn-vert f-save">Enregistrer</button>
         <button class="btn btn-sm btn-outline f-delete">Suppr.</button>
       </td>
     </tr>`).join('');

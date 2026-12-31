@@ -347,6 +347,9 @@ const ccStore = {
 };
 
 // ---------- Utilitaires ----------
+// Les espaces donateur et gérant sont dans un sous-dossier
+const ccRacine = () => /\/(compte|admin)(\/|$)/.test(location.pathname) ? '../' : '';
+const ccIcone = (nom) => `<svg class="ico" aria-hidden="true"><use href="${ccRacine()}assets/img/icones.svg#${nom}"/></svg>`;
 function ccFormatFcfa(n){ return (Number(n) || 0).toLocaleString('fr-FR') + ' FCFA'; }
 function ccDownloadJson(filename, data){
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });

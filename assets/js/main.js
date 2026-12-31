@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPackageGrid('pkg-grid');
   renderPackageGrid('home-pkg-grid', { featuredOnly:true, limit:3 });
   renderTestimonials('home-testi-grid', 3);
+  renderHomeCagnotte();
   ccServeur.actualiser();
 });
 
@@ -17,6 +18,7 @@ document.addEventListener('cc:maj', () => {
   renderPackageGrid('home-pkg-grid', { featuredOnly:true, limit:3 });
   initFilters();
   renderTestimonials('home-testi-grid', 3);
+  renderHomeCagnotte();
   if(typeof ccRendreSite === 'function') ccRendreSite();
   initCounters();
   if(typeof renderAllAvis === 'function') renderAllAvis();
@@ -212,28 +214,33 @@ function animateCount(el){
 const CC_CHECK_SVG = '<svg viewBox="0 0 20 20"><path d="M7.5 13.5 4 10l-1.4 1.4L7.5 16.3 17.4 6.4 16 5z"/></svg>';
 
 function ccPackageCardHtml(p){
-  const priceLabel = p.categorie === 'surmesure'
-    ? `${ccFormatFcfa(p.prix)} <span>${p.unite || ''}</span>`
-    : `${ccFormatFcfa(p.prix)} <span>${p.unite || ''}</span>`;
   const feats = [];
   if(p.beneficiaires) feats.push(`${p.beneficiaires} bénéficiaires`);
-  if(p.delai) feats.push(`Délai ${p.delai}`);
+  if(p.delai) feats.push(`Délai : ${p.delai}`);
   feats.push('Preuve photo incluse');
-  const featsHtml = feats.map(f => `<li>${CC_CHECK_SVG} ${f}</li>`).join('');
-  const nomUrl = encodeURIComponent(p.nom);
+  const surMesure = p.categorie === 'surmesure';
   return `
-    <div class="pkg-card" data-category="${p.categorie}">
-      <div class="pkg-top">
-        <span class="pkg-tag">${p.tag || ''}</span>
-        <h3>${p.nom}</h3>
-        <p class="pkg-price">${priceLabel}</p>
-      </div>
+    <article class="pkg-card" data-category="${p.categorie}">
+      <div class="pkg-photo" ${ccPhotoFormule(p)}>${p.tag ? `<span class="pkg-tag">${p.tag}</span>` : ''}</div>
       <div class="pkg-body">
+        <h3>${p.nom}</h3>
         <p>${p.description || ''}</p>
-        <ul class="pkg-list">${featsHtml}</ul>
-        <a href="commande.html?package=${nomUrl}&prix=${p.prix}" class="btn btn-blue btn-block">Choisir cette formule</a>
+        <ul class="pkg-list">${feats.map(f => `<li>${CC_CHECK_SVG} ${f}</li>`).join('')}</ul>
+        <div class="pkg-pied">
+          <p class="pkg-price">${surMesure ? 'Dès ' : ''}${ccFormatFcfa(p.prix)} ${surMesure ? '' : `<span>${(p.unite || '').replace('/', 'par')}</span>`}</p>
+          <a href="${ccRacine()}commande.html?package=${encodeURIComponent(p.nom)}&prix=${p.prix}" class="btn btn-vert btn-sm" aria-label="Choisir : ${p.nom}">Choisir</a>
+        </div>
       </div>
-    </div>`;
+    </article>`;
+}
+
+// La première cagnotte ouverte par le gérant
+function renderHomeCagnotte(){
+  const el = document.getElementById('home-cagnotte');
+  if(!el) return;
+  const cg = ccStore.getCagnottes(true)[0];
+  el.hidden = !cg;
+  if(cg) el.innerHTML = `<h3>${cg.nom}</h3><p>${cg.description}</p><p class="chip-count" style="margin:0;">Objectif : <b>${ccFormatFcfa(cg.objectif)}</b></p>`;
 }
 
 function renderPackageGrid(containerId, opts){
@@ -244,6 +251,7 @@ function renderPackageGrid(containerId, opts){
   if(opts.featuredOnly) list = list.filter(p => p.vedette);
   if(opts.limit) list = list.slice(0, opts.limit);
   el.innerHTML = list.map(ccPackageCardHtml).join('');
+  ccMedia.applySlots(el);
   initFilters();
 }
 
@@ -265,19 +273,20 @@ function renderTestimonials(containerId, limit){
 
 function initFilters(){
   const chips = document.querySelectorAll('.filter-chip[data-filter]');
-  const cards = document.querySelectorAll('[data-category]');
-  if(!chips.length || !cards.length) return;
-  chips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      chips.forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      const filter = chip.getAttribute('data-filter');
-      cards.forEach(card => {
-        const cat = card.getAttribute('data-category');
-        card.style.display = (filter === 'all' || cat === filter) ? '' : 'none';
-      });
+  if(!chips.length) return;
+  const appliquer = () => {
+    const filter = document.querySelector('.filter-chip.active')?.getAttribute('data-filter') || 'all';
+    document.querySelectorAll('[data-category]').forEach(card => {
+      card.style.display = (filter === 'all' || card.getAttribute('data-category') === filter) ? '' : 'none';
     });
+  };
+  chips.forEach(chip => {
+    chip.onclick = () => {
+      chips.forEach(c => c.classList.toggle('active', c === chip));
+      appliquer();
+    };
   });
+  appliquer();
 }
 
 function initHourlyCalculator(){
@@ -297,7 +306,7 @@ function initHourlyCalculator(){
     const isCustom = select.value === 'custom';
     customInput.style.display = isCustom ? 'block' : 'none';
     const amount = currentValue();
-    resultAmount.textContent = amount > 0 ? Math.round(amount).toLocaleString('fr-FR') + ' FCFA' : '— FCFA';
+    resultAmount.textContent = amount > 0 ? Math.round(amount).toLocaleString('fr-FR') + ' FCFA' : '0 FCFA';
     if(recurringBox && recurringBox.checked && amount > 0){
       resultNote.textContent = `Soit ${Math.round(amount*12).toLocaleString('fr-FR')} FCFA sur l'année si vous donnez votre heure chaque mois.`;
     } else {
@@ -321,6 +330,7 @@ function ccGetHourlyWageAmount(){
 
 let hwSelectedCagnotteId = null;
 let hwLastRef = null;
+let hwLastDon = null;
 let hwLastAmount = 0;
 
 function renderCagnottes(){
@@ -334,11 +344,11 @@ function renderCagnottes(){
       <h3>${cg.nom}</h3>
       <p style="font-size:.9rem; color:var(--ink-soft);">${cg.description}</p>
       ${cg.collecte > 0 ? `<div class="pot-bar"><div class="pot-bar-fill" style="width:${pct}%;"></div></div>
-      <div class="pot-meta"><span><b style="color:var(--blue-deep);">${cg.collecte.toLocaleString('fr-FR')}</b> / ${cg.objectif.toLocaleString('fr-FR')} FCFA</span><span>${pct}%</span></div>
-      <p class="chip-count" style="margin-top:14px;">🤝 <b>${cg.contributeurs}</b> contributeurs</p>` : `<p class="chip-count" style="margin-top:14px;">Objectif : <b>${cg.objectif.toLocaleString('fr-FR')} FCFA</b></p>`}
+      <div class="pot-meta"><span><b style="color:var(--vert-fonce);">${cg.collecte.toLocaleString('fr-FR')}</b> / ${cg.objectif.toLocaleString('fr-FR')} FCFA</span><span>${pct}%</span></div>
+      <p class="chip-count" style="margin-top:14px;"><b>${cg.contributeurs}</b> contributeurs</p>` : `<p class="chip-count" style="margin-top:14px;">Objectif : <b>${cg.objectif.toLocaleString('fr-FR')} FCFA</b></p>`}
       <div class="pot-check">✓ Cagnotte sélectionnée</div>
     </div>`;
-  }).join('') : '<p class="hint">Aucune cagnotte active pour le moment — revenez bientôt !</p>';
+  }).join('') : '<p class="hint">Aucune cagnotte active pour le moment. Revenez bientôt !</p>';
 
   grid.querySelectorAll('.pot-card').forEach(card => {
     card.addEventListener('click', () => {
@@ -356,7 +366,7 @@ function updateChosenCauseHint(){
   const amount = ccGetHourlyWageAmount();
   const cg = (hwSelectedCagnotteId && typeof ccStore !== 'undefined') ? ccStore.getCagnotteById(hwSelectedCagnotteId) : null;
   if(amount > 0 && cg){
-    hint.innerHTML = `Vous contribuez <b style="color:var(--blue-deep);">${Math.round(amount).toLocaleString('fr-FR')} FCFA</b> à « ${cg.nom} ».`;
+    hint.innerHTML = `Vous contribuez <b style="color:var(--vert-fonce);">${Math.round(amount).toLocaleString('fr-FR')} FCFA</b> à « ${cg.nom} ».`;
   } else if(!cg){
     hint.textContent = "Sélectionnez d'abord une cagnotte ci-dessus.";
   } else {
@@ -407,6 +417,7 @@ async function submitHourlyDonation(){
   });
 
   hwLastRef = ref;
+  hwLastDon = { ref, cagnotteNom: cg ? cg.nom : '', recurrent: recurring, nom, contact };
   hwLastAmount = Math.round(amount);
 
   document.getElementById('hw-form-panel').style.display = 'none';
@@ -420,14 +431,14 @@ function showHourlyPaymentPanel(){
   const payPanel = document.getElementById('hw-payment');
   payPanel.style.display = 'block';
   document.getElementById('hw-payment-summary').innerHTML = `
-    <div class="summary-row"><span>Numéro de suivi</span><span>${hwLastRef || '—'}</span></div>
+    <div class="summary-row"><span>Numéro de suivi</span><span>${hwLastRef || ''}</span></div>
     <div class="summary-row"><span>Montant à régler</span><span>${hwLastAmount.toLocaleString('fr-FR')} FCFA</span></div>
   `;
   payPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function confirmAndPayHourly(){
-  const don = ccStore.getDonHoraireByRef(hwLastRef);
+  const don = hwLastDon; // gardé en mémoire : une fois la base branchée, il n'est pas dans le navigateur
   if(!don) return;
   ccOpenWhatsApp([
     "Bonjour Cuisine Caritative, je souhaite donner 1h de mon salaire.",
@@ -459,6 +470,7 @@ function initOrderWizard(){
   if(!wizard) return;
 
   renderOrderPackageChoices();
+  ['order-occasion', 'order-zone'].forEach(id => document.getElementById(id)?.addEventListener('input', renderOrderAside));
 
   initOrderCalendar();
 
@@ -492,11 +504,12 @@ function initOrderCalendar(){
       mode: 'client',
       onSelectDate(iso){
         orderState.date = iso;
+        renderOrderAside();
         const chip = document.getElementById('order-date-chip');
         if(chip){
           const d = new Date(iso + 'T00:00:00');
           const label = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
-          chip.innerHTML = `<span class="selected-date-chip">📅 Date choisie : ${label}</span>`;
+          chip.innerHTML = `<span class="selected-date-chip">Date choisie : ${label}</span>`;
         }
         const err = document.getElementById('order-error');
         if(err) err.textContent = '';
@@ -509,21 +522,49 @@ function renderOrderPackageChoices(){
   if(!el || typeof ccStore === 'undefined') return;
   const list = ccStore.getPackages(true);
   el.innerHTML = list.map((p, i) => `
-    <div class="radio-card">
-      <input type="radio" name="package-radio" id="pk${i}" value="${p.nom}">
-      <label for="pk${i}"><button type="button" class="pkg-select-btn" data-package="${p.nom}" data-price="${p.prix}" style="all:unset;display:block;width:100%;">${p.nom}<br><small style="color:var(--ink-soft); font-size:.78rem;">${p.description || ''}</small></button></label>
+    <div class="radio-card choix-formule">
+      <input type="radio" name="package-radio" id="pk${i}" value="${p.nom}" tabindex="-1">
+      <label for="pk${i}"><button type="button" class="pkg-select-btn" data-package="${p.nom}" data-price="${p.prix}">
+        <i ${ccPhotoFormule(p)}></i>
+        <span><b>${p.nom}</b><small>${p.beneficiaires ? p.beneficiaires + ' bénéficiaires' : 'Selon votre budget'}</small><em>${p.categorie === 'surmesure' ? 'Dès ' : ''}${ccFormatFcfa(p.prix)}</em></span>
+      </button></label>
     </div>`).join('');
+  ccMedia.applySlots(el);
   document.querySelectorAll('.pkg-select-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       orderState.package = btn.getAttribute('data-package');
       orderState.packagePrice = parseInt(btn.getAttribute('data-price'), 10) || 0;
-      document.querySelectorAll('.radio-card').forEach(rc => rc.classList.remove('is-selected'));
+      renderOrderAside();
+      document.querySelectorAll('#order-package-choices .radio-card').forEach(rc => rc.classList.remove('is-selected'));
       btn.closest('.radio-card')?.classList.add('is-selected');
       document.querySelectorAll('input[name="package-radio"]').forEach(r => {
         r.checked = r.value === orderState.package;
       });
     });
   });
+}
+
+// Panneau « Mon don » : suit les choix à chaque étape
+function renderOrderAside(){
+  const box = document.getElementById('order-aside');
+  if(!box) return;
+  const v = (id) => (document.getElementById(id)?.value || '').replace(/[&<>"]/g, '');
+  const formule = ccStore.getPackages(false).find(p => p.nom === orderState.package);
+  const ligne = (icone, texte) => `<li>${ccIcone(icone)}<span>${texte}</span></li>`;
+  const date = orderState.date ? new Date(orderState.date + 'T00:00:00').toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }) : '';
+  const prix = orderState.packagePrice;
+  box.innerHTML = `
+    <h2>Mon don</h2>
+    ${formule ? `<div class="aside-photo" ${ccPhotoFormule(formule)}></div><h3>${formule.nom}</h3>` : '<p>Choisissez une formule pour commencer.</p>'}
+    <ul>
+      ${formule && formule.beneficiaires ? ligne('users', `${formule.beneficiaires} bénéficiaires`) : ''}
+      ${date ? ligne('calendar-days', date) : ''}
+      ${v('order-occasion') ? ligne('heart', v('order-occasion')) : ''}
+      ${v('order-zone') ? ligne('map-pin', v('order-zone')) : ''}
+    </ul>
+    ${prix ? `<p class="aside-ligne"><span>Dépôt de 30%</span><span>${ccFormatFcfa(Math.round(prix * 0.3))}</span></p>
+    <p class="aside-total"><span>Total</span><b>${ccFormatFcfa(prix)}</b></p>` : ''}`;
+  ccMedia.applySlots(box);
 }
 
 function goToStep(n){
@@ -567,6 +608,7 @@ function validateStep(step){
 }
 
 function renderStep(){
+  renderOrderAside();
   document.querySelectorAll('.wizard-step').forEach((el, i) => {
     el.classList.remove('active','done');
     if(i + 1 < orderState.step) el.classList.add('done');
@@ -634,20 +676,21 @@ async function submitOrder(e){
   document.getElementById('order-ref').textContent = ref;
   document.querySelector('.wizard-track').style.display = 'none';
   document.querySelector('.wizard-actions').style.display = 'none';
+  document.getElementById('order-aside').hidden = true;
 }
 
 function renderSummary(){
   const box = document.getElementById('order-summary');
   if(!box) return;
   const depot = Math.round(orderState.packagePrice * 0.3);
-  const dateLabel = orderState.date ? new Date(orderState.date + 'T00:00:00').toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }) : '—';
+  const dateLabel = orderState.date ? new Date(orderState.date + 'T00:00:00').toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }) : '';
   box.innerHTML = `
-    <div class="summary-row"><span>Formule choisie</span><span>${orderState.package || '—'}</span></div>
+    <div class="summary-row"><span>Formule choisie</span><span>${orderState.package || ''}</span></div>
     <div class="summary-row"><span>Date souhaitée</span><span>${dateLabel}</span></div>
-    <div class="summary-row"><span>Occasion</span><span>${orderState.occasion || '—'}</span></div>
+    <div class="summary-row"><span>Occasion</span><span>${orderState.occasion || ''}</span></div>
     <div class="summary-row"><span>Zone de distribution</span><span>${orderState.zone || 'À confirmer'}</span></div>
     <div class="summary-row"><span>Prix indicatif</span><span>${orderState.packagePrice ? orderState.packagePrice.toLocaleString('fr-FR') + ' FCFA' : 'Sur devis'}</span></div>
-    <div class="summary-row"><span>Dépôt à régler maintenant (30%)</span><span>${orderState.packagePrice ? depot.toLocaleString('fr-FR') + ' FCFA' : '—'}</span></div>
+    <div class="summary-row"><span>Dépôt à régler maintenant (30%)</span><span>${orderState.packagePrice ? depot.toLocaleString('fr-FR') + ' FCFA' : ''}</span></div>
   `;
 }
 
@@ -658,8 +701,8 @@ function showPaymentPanel(){
   const depot = Math.round(orderState.packagePrice * 0.3);
   const box = document.getElementById('payment-summary');
   box.innerHTML = `
-    <div class="summary-row"><span>Numéro de suivi</span><span>${orderState.ref || '—'}</span></div>
-    <div class="summary-row"><span>Formule</span><span>${orderState.package || '—'}</span></div>
+    <div class="summary-row"><span>Numéro de suivi</span><span>${orderState.ref || ''}</span></div>
+    <div class="summary-row"><span>Formule</span><span>${orderState.package || ''}</span></div>
     <div class="summary-row"><span>Montant du dépôt (30%)</span><span>${depot.toLocaleString('fr-FR')} FCFA</span></div>
   `;
   payPanel.scrollIntoView({ behavior:'smooth', block:'start' });
@@ -701,7 +744,7 @@ function ccApresDon(id, enLigne){
   if(!box || !enLigne) return;
   const envoi = box.querySelector('[data-envoi]');
   if(envoi) envoi.textContent = 'Votre demande est enregistrée. Envoyez-la aussi sur WhatsApp : notre équipe y confirme la date et le paiement.';
-  if(!box.querySelector('.don-espace')) box.insertAdjacentHTML('beforeend', '<p class="don-espace" style="margin-top:20px;"><a href="compte/index.html" style="color:var(--blue-deep);font-weight:600;">Suivre ce don dans mon espace</a></p>');
+  if(!box.querySelector('.don-espace')) box.insertAdjacentHTML('beforeend', '<p class="don-espace" style="margin-top:20px;"><a href="compte/index.html" style="color:var(--vert-fonce);font-weight:600;">Suivre ce don dans mon espace</a></p>');
 }
 
 function initTracking(){
