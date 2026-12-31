@@ -1,5 +1,5 @@
 /* ============================================================
-   CUISINE CARITATIVE — Contenu du site piloté par l'admin
+   CUISINE CARITATIVE : Contenu du site piloté par l'admin
    Affiche sur les pages publiques : statistiques, galerie « Nos actions »,
    blog, À propos, contacts, réseaux sociaux, pied de page, images
    personnalisées. Le HTML statique reste en secours si une donnée manque.

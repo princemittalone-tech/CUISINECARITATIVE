@@ -353,7 +353,7 @@ function adminInitContenu(){
   adminCtEditors.contacts = adminRowEditor('ct-rows', c.contacts || [], [
     { key:'libelle', label:'Intitulé', type:'text', basis:150 },
     { key:'valeur', label:'Valeur affichée', type:'text', flex:2, basis:190 },
-    { key:'lien', label:'Lien (tel:…, mailto:…, https://…)', type:'text', flex:2, basis:200 },
+    { key:'lien', label:'Lien (tel:, mailto: ou https:)', type:'text', flex:2, basis:200 },
     { key:'description', label:'Petit texte (facultatif)', type:'text', flex:2, basis:200 },
     { key:'affichage', label:'Où afficher', type:'select', basis:170, options:[['tous', 'Pied de page + page Contact'], ['pied', 'Pied de page seulement'], ['contact', 'Page Contact seulement']] },
   ], () => ({ id:adminUid('ct'), libelle:'', valeur:'', lien:'', description:'', affichage:'tous' }), 'Ajouter un contact');
@@ -361,7 +361,7 @@ function adminInitContenu(){
   adminCtEditors.reseaux = adminRowEditor('rs-rows', c.reseaux || [], [
     { key:'nom', label:'Nom', type:'text', basis:140 },
     { key:'icone', label:'Icône', type:'select', options:ADMIN_SOCIAL_OPTIONS, basis:140 },
-    { key:'url', label:'Adresse du profil (https://…)', type:'text', flex:3, basis:260 },
+    { key:'url', label:'Adresse du profil (commence par https:)', type:'text', flex:3, basis:260 },
   ], () => ({ id:adminUid('rs'), nom:'', icone:'lien', url:'https://' }), 'Ajouter un réseau');
 
   const ft = c.footer || {};
@@ -446,7 +446,7 @@ async function adminSaveArticle(){
   let extrait = $id('ar-extrait').value.trim();
   if(!titre){ adminToast("Donnez un titre à l'article."); return; }
   if(!contenu && !extrait){ adminToast("Écrivez le contenu de l'article."); return; }
-  if(!extrait) extrait = contenu.replace(/\s+/g, ' ').slice(0, 170) + (contenu.length > 170 ? '…' : '');
+  if(!extrait) extrait = contenu.replace(/\s+/g, ' ').slice(0, 170);
 
   const label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Enregistrement en cours';
