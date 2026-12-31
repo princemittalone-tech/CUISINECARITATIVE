@@ -6,7 +6,7 @@
 <title>Cagnottes — Admin Cuisine Caritative</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231c">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -21,7 +21,7 @@
     </div>
 
     <div class="admin-card">
-      <p class="card-sub">Les changements sont reflétés immédiatement sur la page publique « 1h de mon salaire » (dans ce navigateur).</p>
+      <p class="card-sub">Les changements sont reflétés immédiatement sur la page publique « 1h de mon salaire ».</p>
       <div style="overflow-x:auto;">
         <table class="data-table" style="min-width:800px;">
           <thead><tr><th style="min-width:180px;">Nom</th><th>Description</th><th>Objectif (FCFA)</th><th>Collecté (FCFA)</th><th>Contributeurs</th><th>Active</th><th></th></tr></thead>
@@ -31,13 +31,15 @@
     </div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231"></script>
-<script src="../assets/js/admin.js?v=20261231"></script>
+<script src="../assets/js/store.js?v=20261231c"></script>
+<script src="../assets/js/serveur.js?v=20261231c"></script>
+<script src="../assets/js/admin.js?v=20261231c"></script>
 <script>
-adminGuard();
+adminOuvrir(() => {
 adminRenderShell('cagnottes.html', 'Cagnottes (1h de salaire)', 'Les causes proposées aux donateurs sur la page « 1h de mon salaire ».');
 adminRenderCagnottes();
 document.getElementById('add-cagnotte-btn').addEventListener('click', adminAddCagnotte);
+});
 </script>
 </body>
 </html>

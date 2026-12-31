@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nos actions (galerie) — Admin Cuisine Caritative</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/logo-icone.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231c">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <h1 id="admin-title">Nos actions (galerie)</h1>
+        <p id="admin-subtitle" class="hint">Ajoutez, modifiez ou supprimez les photos et vidéos de la page publique « Nos actions ».</p>
+      </div>
+      
+    </div>
+
+    <div class="admin-card" id="ac-form-card">
+      <h3 id="ac-form-title">Ajouter une photo ou une vidéo</h3>
+      <p class="card-sub">Les photos sont automatiquement réduites (1600 px max) pour garder le site rapide. Floutez les visages d'enfants avant l'envoi, sauf autorisation explicite des familles.</p>
+      <input type="hidden" id="ac-id">
+      <div class="field-row">
+        <div class="field"><label for="ac-type">Type</label>
+          <select id="ac-type"><option value="photo">Photo</option><option value="video">Vidéo</option></select></div>
+        <div class="field" style="flex:3 1 260px;"><label for="ac-titre">Titre</label>
+          <input type="text" id="ac-titre" placeholder="Ex : Distribution Ramadan"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="ac-lieu">Quartier / lieu</label><input type="text" id="ac-lieu" placeholder="Ex : Akpakpa"></div>
+        <div class="field"><label for="ac-periode">Période affichée</label><input type="text" id="ac-periode" placeholder="Ex : Mars 2026"></div>
+        <div class="field"><label for="ac-annee">Année (pour le filtre)</label><input type="number" id="ac-annee" min="2020" max="2100"></div>
+      </div>
+      <div class="field">
+        <label for="ac-file">Fichier (photo ou vidéo)</label>
+        <input type="file" id="ac-file" accept="image/*,video/*">
+        <p class="hint" id="ac-current"></p>
+        <div class="admin-preview" id="ac-preview" style="display:none;"></div>
+      </div>
+      <div class="field" id="ac-url-wrap">
+        <label for="ac-url">… ou lien vidéo (YouTube, Vimeo, fichier .mp4 en https)</label>
+        <input type="text" id="ac-url" placeholder="https://www.youtube.com/watch?v=…">
+        <p class="hint">Pour les vidéos longues, un lien YouTube/Vimeo est préférable (les fichiers sont limités à 100 Mo).</p>
+      </div>
+      <div class="field" id="ac-thumb-wrap">
+        <label for="ac-thumb">Vignette de la vidéo (facultatif)</label>
+        <input type="file" id="ac-thumb" accept="image/*">
+        <p class="hint">Pour une vidéo envoyée en fichier, la vignette est créée automatiquement.</p>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" id="ac-save">Ajouter à la galerie</button>
+        <button type="button" class="btn btn-outline" id="ac-cancel" style="display:none;">Annuler la modification</button>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h3>Galerie actuelle</h3>
+      <p class="card-sub">Ce que voient vos visiteurs sur <a href="../galerie.html" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:600;">Nos actions ↗</a>.</p>
+      <div class="media-grid" id="actions-list"></div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/store.js?v=20261231c"></script>
+<script src="../assets/js/serveur.js?v=20261231c"></script>
+<script src="../assets/js/media.js?v=20261231c"></script>
+<script src="../assets/js/admin.js?v=20261231c"></script>
+<script src="../assets/js/admin-content.js?v=20261231c"></script>
+<script>
+adminOuvrir(() => {
+adminRenderShell('actions.html', 'Nos actions (galerie)', 'Ajoutez, modifiez ou supprimez les photos et vidéos de la page publique « Nos actions ».');
+adminInitActions();
+});
+</script>
+</body>
+</html>

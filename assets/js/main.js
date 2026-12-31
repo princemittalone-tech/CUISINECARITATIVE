@@ -5,56 +5,87 @@ document.addEventListener('DOMContentLoaded', () => {
   initFaq();
   initCounters();
   initFilters();
-  initAnalyticsTracking();
   renderPackageGrid('pkg-grid');
   renderPackageGrid('home-pkg-grid', { featuredOnly:true, limit:3 });
   renderTestimonials('home-testi-grid', 3);
+  ccServeur.actualiser();
+});
+
+// Le contenu en ligne vient d'arriver : on réaffiche ce qui a pu changer
+document.addEventListener('cc:maj', () => {
+  renderPackageGrid('pkg-grid');
+  renderPackageGrid('home-pkg-grid', { featuredOnly:true, limit:3 });
+  initFilters();
+  renderTestimonials('home-testi-grid', 3);
+  if(typeof ccRendreSite === 'function') ccRendreSite();
+  initCounters();
+  if(typeof renderAllAvis === 'function') renderAllAvis();
+  if(!hwLastRef) renderCagnottes();
+  if(document.getElementById('order-package-choices') && !orderState.ref){
+    if(!orderState.package) renderOrderPackageChoices();
+    initOrderCalendar();
+  }
 });
 
 function initCompactNav(){
   const nav = document.getElementById('nav-links');
   if(!nav) return;
 
-  const currentPath = location.pathname.split('/').pop() || 'index.html';
-  const isActive = (paths) => paths.includes(currentPath) ? 'active' : '';
+  const normPage = (p) => (p || '').split('?')[0].split('#')[0].split('/').pop().replace(/\.html$/, '') || 'index';
+  const currentKey = normPage(location.pathname);
+  const isActive = (paths) => paths.some(p => normPage(p) === currentKey) ? 'active' : '';
+
+  // Les pages de l'espace donateur sont dans un sous-dossier
+  const enCompte = /\/compte(\/|$)/.test(location.pathname);
+  const base = enCompte ? '../' : '';
 
   nav.innerHTML = `
-    <li class="nav-item"><a href="index.html" class="nav-link ${isActive(['index.html'])}">Accueil</a></li>
+    <li class="nav-item"><a href="${base}index.html" class="nav-link ${enCompte ? '' : isActive(['index.html'])}">Accueil</a></li>
     <li class="nav-item has-menu">
       <button type="button" class="nav-trigger" aria-expanded="false">
         <span>Donner</span>
-        <span class="caret" aria-hidden="true">🔽</span>
+        <span class="caret" aria-hidden="true">▾</span>
       </button>
       <ul class="nav-submenu">
-        <li><a href="commande.html">Faire un don</a></li>
-        <li><a href="don-horaire.html">1h de mon salaire</a></li>
-        <li><a href="comment-ca-marche.html">Comment ça marche</a></li>
-        <li><a href="organisations.html">Entreprises</a></li>
-        <li><a href="packages.html">Packages</a></li>
+        <li><a href="${base}commande.html">Faire un don</a></li>
+        <li><a href="${base}don-horaire.html">1h de mon salaire</a></li>
+        <li><a href="${base}comment-ca-marche.html">Comment ça marche</a></li>
+        <li><a href="${base}organisations.html">Entreprises</a></li>
+        <li><a href="${base}packages.html">Packages</a></li>
+        <li><a href="${base}suivi.html">Suivre mon don</a></li>
       </ul>
     </li>
     <li class="nav-item has-menu">
       <button type="button" class="nav-trigger" aria-expanded="false">
         <span>Impact</span>
-        <span class="caret" aria-hidden="true">🔽</span>
+        <span class="caret" aria-hidden="true">▾</span>
       </button>
       <ul class="nav-submenu">
-        <li><a href="galerie.html">Nos actions</a></li>
-        <li><a href="blog.html">Blog</a></li>
-        <li><a href="avis.html">Avis</a></li>
+        <li><a href="${base}galerie.html">Nos actions</a></li>
+        <li><a href="${base}blog.html">Blog</a></li>
+        <li><a href="${base}avis.html">Avis</a></li>
       </ul>
     </li>
     <li class="nav-item has-menu">
       <button type="button" class="nav-trigger" aria-expanded="false">
         <span>À Propos</span>
-        <span class="caret" aria-hidden="true">🔽</span>
+        <span class="caret" aria-hidden="true">▾</span>
       </button>
       <ul class="nav-submenu">
-        <li><a href="a-propos.html">Notre histoire</a></li>
-        <li><a href="contact.html">Contact</a></li>
+        <li><a href="${base}a-propos.html">Notre histoire</a></li>
+        <li><a href="${base}contact.html">Contact</a></li>
       </ul>
     </li>
+    <li class="nav-item nav-item-mobile"><a href="${base}compte/index.html" class="nav-link ${enCompte ? 'active' : ''}">Mon espace</a></li>
   `;
+
+  nav.querySelectorAll('.nav-submenu a').forEach(a => {
+    if(normPage(a.getAttribute('href')) === currentKey){
+      a.classList.add('active');
+      const trig = a.closest('.nav-item')?.querySelector('.nav-trigger');
+      if(trig) trig.classList.add('active');
+    }
+  });
 
   const items = nav.querySelectorAll('.nav-item.has-menu');
   items.forEach(item => {
@@ -101,25 +132,6 @@ function initCompactNav(){
         if(btn) btn.setAttribute('aria-expanded', 'false');
       });
     }
-  });
-}
-
-function initAnalyticsTracking(){
-  if(typeof ccStore === 'undefined') return;
-  const page = location.pathname.split('/').pop() || 'index.html';
-  ccStore.logPageview(page);
-
-  document.addEventListener('click', (e) => {
-    const el = e.target.closest('a, button');
-    if(!el) return;
-    const label = (el.getAttribute('aria-label') || el.textContent || el.getAttribute('href') || '').trim().slice(0, 60);
-    if(!label) return;
-    ccStore.logClick({
-      page,
-      label,
-      x: Math.round((e.clientX / window.innerWidth) * 100),
-      y: Math.round((e.pageY / document.documentElement.scrollHeight) * 100),
-    });
   });
 }
 
@@ -368,7 +380,7 @@ function initHourlyDonationFlow(){
   document.getElementById('hw-confirm-pay')?.addEventListener('click', confirmAndPayHourly);
 }
 
-function submitHourlyDonation(){
+async function submitHourlyDonation(){
   const errBox = document.getElementById('hw-error');
   errBox.style.display = 'none';
   const amount = ccGetHourlyWageAmount();
@@ -381,8 +393,15 @@ function submitHourlyDonation(){
   if(!nom || !contact){ errBox.textContent = "Merci de renseigner votre nom et un moyen de vous contacter."; errBox.style.display = 'block'; return; }
 
   const cg = ccStore.getCagnotteById(hwSelectedCagnotteId);
-  const ref = 'CCH-' + Math.floor(100000 + Math.random() * 900000);
-  ccStore.addDonHoraire({
+  let ref = 'CCH-' + Math.floor(100000 + Math.random() * 900000), enLigne = false;
+  try{
+    ref = (await ccServeur.enregistrerDon({ type: 'heure', montant: Math.round(amount), cagnotteId: hwSelectedCagnotteId, cagnotteNom: cg ? cg.nom : '', recurrent: recurring, nom, contact })).ref;
+    enLigne = true;
+  }catch(err){
+    if([400, 429].includes(err.code)){ errBox.textContent = err.message; errBox.style.display = 'block'; return; }
+  }
+  ccApresDon('hw-confirmation', enLigne);
+  if(!enLigne) ccStore.addDonHoraire({
     ref, montant: Math.round(amount), cagnotteId: hwSelectedCagnotteId, cagnotteNom: cg ? cg.nom : '',
     recurrent: recurring, nom, contact, statut: 'Reçu', creeLe: ccLocalDateString(new Date()),
   });
@@ -441,22 +460,8 @@ function initOrderWizard(){
 
   renderOrderPackageChoices();
 
-  if(document.getElementById('order-calendar') && typeof ccRenderCalendar !== 'undefined'){
-    ccRenderCalendar('order-calendar', {
-      mode: 'client',
-      onSelectDate(iso){
-        orderState.date = iso;
-        const chip = document.getElementById('order-date-chip');
-        if(chip){
-          const d = new Date(iso + 'T00:00:00');
-          const label = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
-          chip.innerHTML = `<span class="selected-date-chip">📅 Date choisie : ${label}</span>`;
-        }
-        const err = document.getElementById('order-error');
-        if(err) err.textContent = '';
-      },
-    });
-  }
+  initOrderCalendar();
+
 
   const params = new URLSearchParams(window.location.search);
   const preselect = params.get('package');
@@ -472,13 +477,32 @@ function initOrderWizard(){
     });
   }
 
-  document.getElementById('order-next')?.addEventListener('click', () => goToStep(orderState.step + 1));
+  // Le bouton « Continuer » est branché dans renderStep()
   document.getElementById('order-prev')?.addEventListener('click', () => goToStep(orderState.step - 1));
   document.getElementById('goto-payment-btn')?.addEventListener('click', showPaymentPanel);
   document.getElementById('confirm-pay-btn')?.addEventListener('click', confirmAndPay);
 
   renderStep();
 }
+
+function initOrderCalendar(){
+  if(document.getElementById('order-calendar') && typeof ccRenderCalendar !== 'undefined'){
+    ccRenderCalendar('order-calendar', {
+      selectedDate: orderState.date || null,
+      mode: 'client',
+      onSelectDate(iso){
+        orderState.date = iso;
+        const chip = document.getElementById('order-date-chip');
+        if(chip){
+          const d = new Date(iso + 'T00:00:00');
+          const label = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+          chip.innerHTML = `<span class="selected-date-chip">📅 Date choisie : ${label}</span>`;
+        }
+        const err = document.getElementById('order-error');
+        if(err) err.textContent = '';
+      },
+    });
+  }}
 
 function renderOrderPackageChoices(){
   const el = document.getElementById('order-package-choices');
@@ -570,11 +594,26 @@ function renderStep(){
   }
 }
 
-function submitOrder(e){
+async function submitOrder(e){
   if(!validateStep(orderState.step)) return;
-  const ref = 'CC-' + Math.floor(100000 + Math.random()*900000);
+  const bouton = document.getElementById('order-next');
+  bouton.disabled = true;
+  let ref = 'CC-' + Math.floor(100000 + Math.random()*900000), enLigne = false;
+  const formule = ccStore.getPackages(false).find(p => p.nom === orderState.package);
+  try{
+    const r = await ccServeur.enregistrerDon({
+      type: 'don', package: orderState.package, prix: orderState.packagePrice, beneficiaires: formule ? formule.beneficiaires : 0,
+      date: orderState.date, occasion: orderState.occasion, zone: orderState.zone, message: orderState.message,
+      nom: orderState.name, contact: orderState.contact, canal: orderState.channel,
+    });
+    ref = r.ref; orderState.packagePrice = r.prix; enLigne = true;
+  }catch(err){
+    if([400, 409, 429].includes(err.code)){ alert(err.message); bouton.disabled = false; return; }
+  }
+  bouton.disabled = false;
   orderState.ref = ref;
-  if(typeof ccStore !== 'undefined'){
+  ccApresDon('order-confirmation', enLigne);
+  if(!enLigne){
     ccStore.addCommande({
       ref,
       package: orderState.package,
@@ -651,7 +690,18 @@ function confirmAndPay(){
 // l'équipe, avec tous les détails, pour qu'aucune ne soit perdue.
 const CC_WHATSAPP = 'https://wa.me/22995047907';
 function ccOpenWhatsApp(lines){
-  window.location.href = `${CC_WHATSAPP}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
+  const choisi = ccStore.getSettings().whatsapp_paiement;
+  const lien = /^https:\/\/wa\.me\/\d{8,15}$/.test(choisi || '') ? choisi : CC_WHATSAPP;
+  window.location.href = `${lien}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
+}
+
+// Après une demande : dit si elle est déjà enregistrée et propose l'espace donateur
+function ccApresDon(id, enLigne){
+  const box = document.getElementById(id);
+  if(!box || !enLigne) return;
+  const envoi = box.querySelector('[data-envoi]');
+  if(envoi) envoi.textContent = 'Votre demande est enregistrée. Envoyez-la aussi sur WhatsApp : notre équipe y confirme la date et le paiement.';
+  if(!box.querySelector('.don-espace')) box.insertAdjacentHTML('beforeend', '<p class="don-espace" style="margin-top:20px;"><a href="compte/index.html" style="color:var(--blue-deep);font-weight:600;">Suivre ce don dans mon espace</a></p>');
 }
 
 function initTracking(){

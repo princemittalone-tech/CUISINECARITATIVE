@@ -1,176 +1,138 @@
 /* ============================================================
-   CUISINE CARITATIVE — Espace donateur (démo front-end)
+   CUISINE CARITATIVE : espace donateur
+   Compte, dons, photos et avis viennent de la base en ligne.
    ============================================================ */
+const compteEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const compteDate = (iso) => iso ? iso.split('-').reverse().join('/') : '';
 
-function compteGuard(){
-  if(!ccSession.currentClient()){
-    location.href = 'index.html';
+/* ---------- Connexion et création ---------- */
+function compteInitAcces(){
+  const formulaires = { login: document.getElementById('login-form'), register: document.getElementById('register-form') };
+  const montrer = (nom) => ['login', 'register'].forEach(n => {
+    const onglet = document.getElementById('tab-' + n);
+    onglet.classList.toggle('btn-outline', n !== nom);
+    onglet.style.border = n === nom ? '' : 'none';
+    formulaires[n].style.display = n === nom ? 'block' : 'none';
+  });
+  const brancher = (form, erreurId, action, lire) => form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const erreur = document.getElementById(erreurId), bouton = form.querySelector('[type="submit"]');
+    erreur.style.display = 'none'; bouton.disabled = true;
+    try{
+      // Les dons faits sur cet appareil sont ajoutés à l'espace grâce à leur clé secrète
+      await ccServeur.appel('POST', action, { ...lire(), cles: ccServeur.mesDons() });
+      ccServeur.oublierDons();
+      location.href = '/compte/tableau-de-bord.html';
+    }catch(err){ erreur.textContent = err.message; erreur.style.display = 'block'; bouton.disabled = false; }
+  });
+  const v = (id) => document.getElementById(id).value;
+  document.getElementById('tab-login').addEventListener('click', () => montrer('login'));
+  document.getElementById('tab-register').addEventListener('click', () => montrer('register'));
+  brancher(formulaires.login, 'login-error', 'connexion-donateur', () => ({ contact: v('li-contact'), motdepasse: v('li-pass') }));
+  brancher(formulaires.register, 'register-error', 'inscription', () => ({ nom: v('re-nom'), contact: v('re-contact'), motdepasse: v('re-pass') }));
+  if(ccServeur.mesDons().length){
+    montrer('register');
+    const info = document.getElementById('dons-en-attente');
+    info.hidden = false;
   }
+  ccServeur.appel('GET', 'espace').then(() => { location.href = '/compte/tableau-de-bord.html'; }, () => {});
 }
 
-function compteRenderHeader(){
-  const client = ccSession.currentClient();
-  if(!client) return;
-  document.getElementById('client-name').textContent = client.nom;
-  document.getElementById('client-email').textContent = client.email;
-  document.getElementById('logout-link')?.addEventListener('click', (e) => {
+/* ---------- Tableau de bord ---------- */
+let compteDonnees = null;
+
+async function compteOuvrir(){
+  try{
+    if(ccServeur.mesDons().length){
+      await ccServeur.appel('POST', 'rattacher', { cles: ccServeur.mesDons() });
+      ccServeur.oublierDons();
+    }
+    compteDonnees = await ccServeur.appel('GET', 'espace');
+  }catch(e){
+    if([401, 404, 503].includes(e.code)){ location.href = '/compte/index.html'; return; }
+    document.getElementById('historique').innerHTML = `<div class="don-vide"><p>${compteEsc(e.message)}</p></div>`;
+    return;
+  }
+  document.getElementById('client-name').textContent = compteDonnees.nom;
+  document.getElementById('client-email').textContent = compteDonnees.contact;
+  compteAfficherDons();
+  compteInitAvis();
+  document.getElementById('logout-link').addEventListener('click', async (e) => {
     e.preventDefault();
-    ccSession.logoutClient();
-    location.href = 'index.html';
+    await ccServeur.appel('POST', 'deconnexion-donateur', {}).catch(() => {});
+    location.href = '/compte/index.html';
+  });
+  document.getElementById('delete-link').addEventListener('click', async (e) => {
+    e.preventDefault();
+    if(!confirm('Supprimer votre espace et vos avis ? Vos dons restent dans la comptabilité de Cuisine Caritative.')) return;
+    try{ await ccServeur.appel('POST', 'supprimer-compte', {}); location.href = '/'; }catch(err){ alert(err.message); }
   });
 }
 
-function compteRenderDashboard(){
-  const client = ccSession.currentClient();
-  if(!client) return;
-  const commandes = ccStore.getCommandesByContact(client.email);
-  const donsHoraire = ccStore.getDonsHoraireByContact(client.email);
-  const db = ccStore.get();
+const compteMontant = (d) => Number(d.type === 'heure' ? d.montant : d.prix) || 0;
+const compteTitre = (d) => d.type === 'heure' ? `1h de mon salaire${d.cagnotteNom ? ' : ' + d.cagnotteNom : ''}` : d.package;
+const compteStatut = (s) => ({ 'Confirmée':'status-confirmee', 'Confirmé':'status-confirmee', 'En préparation':'status-preparation', 'Réalisée':'status-realisee' }[s] || 'status-recue');
+// Une demande reçue n'est pas encore un don payé : elle ne compte pas dans les totaux
+const compteConfirme = (d) => !['Reçue', 'Reçu'].includes(d.statut);
 
-  const totalDons = commandes.length + donsHoraire.length;
-  const montantTotal = commandes.reduce((s,c) => s + (Number(c.prix)||0), 0)
-    + donsHoraire.reduce((s,d) => s + (Number(d.montant)||0), 0);
-  const personnesAidees = commandes.reduce((s,c) => {
-    const pkg = db.packages.find(p => p.nom === c.package);
-    return s + (pkg ? (pkg.beneficiaires||0) : 0);
-  }, 0);
+function compteAfficherDons(){
+  const { dons, medias } = compteDonnees, confirmes = dons.filter(compteConfirme);
+  document.getElementById('stat-dons').textContent = dons.length;
+  document.getElementById('stat-montant').textContent = ccFormatFcfa(confirmes.reduce((s, d) => s + compteMontant(d), 0));
+  document.getElementById('stat-personnes').textContent = dons.filter(d => d.statut === 'Réalisée').reduce((s, d) => s + (Number(d.beneficiaires) || 0), 0);
 
-  document.getElementById('stat-dons').textContent = totalDons;
-  document.getElementById('stat-montant').textContent = ccFormatFcfa(montantTotal);
-  document.getElementById('stat-personnes').textContent = personnesAidees;
+  document.getElementById('historique').innerHTML = dons.length ? dons.map(d => {
+    const photos = medias.filter(m => m.ref === d.ref).length;
+    return `<article class="don-card">
+      <div>
+        <h3>${compteEsc(compteTitre(d))}</h3>
+        <p>${compteEsc(d.ref)}${d.date ? ' · prévu le ' + compteDate(d.date) : ' · demandé le ' + compteDate(d.creeLe)}${d.zone ? ' · ' + compteEsc(d.zone) : ''}</p>
+        <p style="margin-top:10px;"><span class="status-pill ${compteStatut(d.statut)}">${compteEsc(d.statut)}</span></p>
+      </div>
+      <div>
+        <p class="don-montant">${ccFormatFcfa(compteMontant(d))}</p>
+        <div class="don-actions" style="margin-top:10px;">
+          <button type="button" class="btn btn-sm btn-outline" data-recu="${compteEsc(d.ref)}">${compteConfirme(d) ? 'Reçu' : 'Récapitulatif'}</button>
+          ${photos ? `<a class="btn btn-sm btn-blue" href="#media-section">${photos} photo${photos > 1 ? 's' : ''} ou vidéo${photos > 1 ? 's' : ''}</a>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('') : `<div class="don-vide"><h3>Aucun don pour le moment</h3><p>Vos prochains dons apparaîtront ici dès que vous les ferez en étant connecté.</p><a href="/commande.html" class="btn btn-gold">Faire un premier don</a></div>`;
+  document.querySelectorAll('[data-recu]').forEach(b => b.addEventListener('click', () => compteRecu(b.getAttribute('data-recu'))));
 
-  const tbody = document.getElementById('historique-body');
-  const rowsCommandes = commandes.map(c => `
-    <tr>
-      <td><b>${c.ref}</b></td>
-      <td>${c.package}</td>
-      <td>${c.date || '—'}</td>
-      <td>${ccFormatFcfa(c.prix)}</td>
-      <td><span class="status-pill ${compteStatusClass(c.statut)}">${c.statut}</span></td>
-      <td>
-        <button class="btn btn-sm btn-outline" onclick="compteDownloadInvoice('${c.ref}')">Facture</button>
-        <button class="btn btn-sm btn-blue" onclick="comptePhotos('${c.ref}')">Photos</button>
-      </td>
-    </tr>`);
-  const rowsHoraire = donsHoraire.map(d => `
-    <tr>
-      <td><b>${d.ref}</b></td>
-      <td>1h de salaire — ${d.cagnotteNom || ''}</td>
-      <td>${d.creeLe || '—'}</td>
-      <td>${ccFormatFcfa(d.montant)}</td>
-      <td><span class="status-pill ${compteStatusClass(d.statut === 'Confirmé' ? 'Confirmée' : 'Reçue')}">${d.statut}</span></td>
-      <td><button class="btn btn-sm btn-outline" onclick="compteDownloadInvoiceHoraire('${d.ref}')">Facture</button></td>
-    </tr>`);
-  const allRows = rowsCommandes.concat(rowsHoraire);
-  tbody.innerHTML = allRows.length ? allRows.join('') : `<tr><td colspan="6" class="hint">Vous n'avez pas encore de don enregistré avec cet email. <a href="../commande.html" style="color:var(--blue-deep);font-weight:600;">Faire un premier don</a>.</td></tr>`;
-
-  // Galerie des médias reçus, toutes commandes confondues
-  const allMedia = commandes.flatMap(c => ccStore.getMediasByRef(c.ref).map(m => ({...m, package:c.package})));
   const gal = document.getElementById('client-media-gallery');
-  gal.innerHTML = allMedia.length ? allMedia.map(m => `
-    <div class="gallery-item ${m.dataUrl ? '' : 'tone-1'}" style="${m.dataUrl ? `background:url('${m.dataUrl}') center/cover;` : ''}">
-      <span>${m.label}</span><small>${m.package}</small>
-    </div>`).join('') : '<p class="hint">Vos photos et vidéos apparaîtront ici dès qu\'une distribution aura été réalisée.</p>';
+  gal.innerHTML = medias.length ? medias.map(m => {
+    const u = ccServeur.urlMedia(m.id);
+    return m.type.startsWith('video')
+      ? `<figure class="preuve"><video src="${u}" controls playsinline preload="metadata"></video><figcaption>${compteEsc(m.label)}</figcaption></figure>`
+      : `<figure class="preuve"><a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${compteEsc(m.label)}" loading="lazy"></a><figcaption>${compteEsc(m.label)}</figcaption></figure>`;
+  }).join('') : '<p class="hint">Vos photos et vidéos apparaîtront ici dès que votre distribution aura été réalisée.</p>';
 }
 
-function compteStatusClass(s){
-  return { 'Reçue':'status-recue', 'Confirmée':'status-confirmee', 'En préparation':'status-preparation', 'Réalisée':'status-realisee' }[s] || 'status-recue';
-}
-
-function comptePhotos(ref){
-  document.getElementById('media-section')?.scrollIntoView({ behavior:'smooth' });
-}
-
-function compteDownloadInvoice(ref){
-  const c = ccStore.getCommandeByRef(ref);
-  if(!c) return;
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Facture ${c.ref}</title>
-  <style>
-    body{ font-family: Arial, sans-serif; color:#1C1A16; max-width:700px; margin:40px auto; padding:0 20px; }
-    h1{ color:#1D5975; font-size:1.4rem; }
-    table{ width:100%; border-collapse:collapse; margin-top:24px; }
-    td, th{ padding:10px; border-bottom:1px solid #eee; text-align:left; }
-    .total{ font-weight:bold; font-size:1.1rem; color:#1D5975; }
-    .head{ display:flex; justify-content:space-between; align-items:flex-start; }
-  </style></head><body>
-  <div class="head">
-    <div><h1>Cuisine Caritative</h1><p>Cotonou, Bénin<br>contact@cuisinecaritative.bj</p></div>
-    <div style="text-align:right;"><p><b>Facture / Reçu de don</b><br>Réf. ${c.ref}<br>${c.date || ''}</p></div>
-  </div>
-  <table>
-    <tr><th>Description</th><th>Détail</th></tr>
-    <tr><td>Formule</td><td>${c.package}</td></tr>
-    <tr><td>Occasion</td><td>${c.occasion || '—'}</td></tr>
-    <tr><td>Zone de distribution</td><td>${c.zone || 'À confirmer'}</td></tr>
-    <tr><td>Donateur</td><td>${c.nom || ''} (${c.contact || ''})</td></tr>
-    <tr><td class="total">Montant du don</td><td class="total">${ccFormatFcfa(c.prix)}</td></tr>
-  </table>
-  <p style="margin-top:30px; color:#666; font-size:.85rem;">Ce document atteste d'un don effectué auprès de Cuisine Caritative. Merci pour votre générosité — c'est grâce à des dons comme le vôtre que nous pouvons continuer à distribuer des repas à Cotonou.</p>
-  </body></html>`;
-  ccDownloadText(`facture-${c.ref}.html`, html, 'text/html;charset=utf-8;');
-}
-
-function compteDownloadInvoiceHoraire(ref){
-  const d = ccStore.getDonHoraireByRef(ref);
+function compteRecu(ref){
+  const d = compteDonnees.dons.find(x => x.ref === ref);
   if(!d) return;
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Facture ${d.ref}</title>
-  <style>
-    body{ font-family: Arial, sans-serif; color:#1C1A16; max-width:700px; margin:40px auto; padding:0 20px; }
-    h1{ color:#1D5975; font-size:1.4rem; }
-    table{ width:100%; border-collapse:collapse; margin-top:24px; }
-    td, th{ padding:10px; border-bottom:1px solid #eee; text-align:left; }
-    .total{ font-weight:bold; font-size:1.1rem; color:#1D5975; }
-    .head{ display:flex; justify-content:space-between; align-items:flex-start; }
-  </style></head><body>
-  <div class="head">
-    <div><h1>Cuisine Caritative</h1><p>Cotonou, Bénin<br>contact@cuisinecaritative.bj</p></div>
-    <div style="text-align:right;"><p><b>Facture / Reçu de don</b><br>Réf. ${d.ref}<br>${d.creeLe || ''}</p></div>
-  </div>
-  <table>
-    <tr><th>Description</th><th>Détail</th></tr>
-    <tr><td>Type de don</td><td>1h de mon salaire${d.recurrent ? ' (mensuel)' : ''}</td></tr>
-    <tr><td>Cagnotte soutenue</td><td>${d.cagnotteNom || ''}</td></tr>
-    <tr><td>Donateur</td><td>${d.nom || ''} (${d.contact || ''})</td></tr>
-    <tr><td class="total">Montant du don</td><td class="total">${ccFormatFcfa(d.montant)}</td></tr>
-  </table>
-  <p style="margin-top:30px; color:#666; font-size:.85rem;">Ce document atteste d'un don effectué auprès de Cuisine Caritative. Merci pour votre générosité.</p>
-  </body></html>`;
-  ccDownloadText(`facture-${d.ref}.html`, html, 'text/html;charset=utf-8;');
+  const ok = compteConfirme(d), e = compteEsc;
+  const ligne = (a, b) => b ? `<tr><td>${a}</td><td>${e(b)}</td></tr>` : '';
+  ccDownloadText(`${ok ? 'recu' : 'recapitulatif'}-${ref}.html`, `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${ok ? 'Reçu' : 'Récapitulatif'} ${e(ref)}</title>
+<style>body{font-family:Arial,sans-serif;color:#1C1A16;max-width:700px;margin:40px auto;padding:0 20px}h1{color:#1D5975;font-size:1.4rem}table{width:100%;border-collapse:collapse;margin-top:24px}td{padding:10px;border-bottom:1px solid #eee}.total td{font-weight:bold;font-size:1.1rem;color:#1D5975}</style></head><body>
+<h1>Cuisine Caritative</h1><p>Cotonou, Bénin<br>contact@cuisinecaritative.bj</p>
+<p><b>${ok ? 'Reçu de don' : 'Récapitulatif de demande de don'}</b><br>Référence ${e(ref)}, le ${compteDate(d.creeLe)}</p>
+<table>${ligne('Don', compteTitre(d))}${ligne('Date de distribution', compteDate(d.date))}${ligne('Occasion', d.occasion)}${ligne('Zone', d.zone)}${ligne('Donateur', d.nom)}${ligne('Statut', d.statut)}<tr class="total"><td>Montant</td><td>${ccFormatFcfa(compteMontant(d))}</td></tr></table>
+<p style="margin-top:30px;color:#666;font-size:.85rem">${ok ? 'Merci pour votre générosité.' : 'Ce document résume votre demande. Il ne prouve pas un paiement.'}</p></body></html>`, 'text/html;charset=utf-8;');
 }
 
-function compteInitAvisForm(){
+function compteInitAvis(){
   const form = document.getElementById('client-avis-form');
-  if(!form) return;
-  const client = ccSession.currentClient();
-  form.addEventListener('submit', (e) => {
+  document.getElementById('ca-ref').innerHTML = '<option value="">Aucun en particulier</option>' + compteDonnees.dons.map(d => `<option value="${compteEsc(d.ref)}">${compteEsc(d.ref + ', ' + compteTitre(d))}</option>`).join('');
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const avis = {
-      id: 'av-' + Date.now(),
-      nom: client.nom,
-      ref: document.getElementById('ca-ref').value,
-      note: parseInt(document.getElementById('ca-note').value, 10),
-      texte: document.getElementById('ca-texte').value,
-      publie: false,
-      creeLe: ccLocalDateString(new Date()),
-    };
-    ccStore.addAvis(avis);
-    document.getElementById('client-avis-confirm').style.display = 'block';
-    form.reset();
-    compteRenderShareLinks(avis.texte);
+    const etat = document.getElementById('client-avis-confirm');
+    try{
+      await ccServeur.appel('POST', 'avis', { ref: document.getElementById('ca-ref').value, note: document.getElementById('ca-note').value, texte: document.getElementById('ca-texte').value });
+      etat.textContent = 'Merci ! Votre avis sera publié après vérification.';
+      form.reset();
+    }catch(err){ etat.textContent = err.message; }
+    etat.style.display = 'block';
   });
-  // Pré-remplit le sélecteur de commande
-  const commandes = ccStore.getCommandesByContact(client.email);
-  const sel = document.getElementById('ca-ref');
-  if(sel) sel.innerHTML = '<option value="">—</option>' + commandes.map(c => `<option value="${c.ref}">${c.ref} — ${c.package}</option>`).join('');
-}
-
-function compteRenderShareLinks(texte){
-  const box = document.getElementById('share-links');
-  if(!box) return;
-  const url = location.origin + location.pathname.replace('/compte/tableau-de-bord.html', '/index.html');
-  const text = encodeURIComponent(`« ${texte} » — mon avis sur Cuisine Caritative. ${url}`);
-  box.innerHTML = `
-    <a class="btn btn-sm btn-outline" target="_blank" rel="noopener" href="https://wa.me/?text=${text}">Partager sur WhatsApp</a>
-    <a class="btn btn-sm btn-outline" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Partager sur Facebook</a>`;
-  box.style.display = 'flex';
 }

@@ -1,0 +1,4 @@
+*.md
+deploy.sh
+generate_art.py
+netlify.toml

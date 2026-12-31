@@ -6,7 +6,7 @@
 <title>Photos & vidéos — Admin Cuisine Caritative</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/img/logo-icone.png">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261231">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231c">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -38,19 +38,23 @@
       <div class="media-thumb-row" id="media-thumb-row"></div>
 
       <h3 style="margin-top:24px;">3. Notifiez le donateur</h3>
-      <p class="hint">Le statut de la commande passe automatiquement à « Réalisée » et une notification est enregistrée pour le client (visible dans son espace donateur, envoyée par email/WhatsApp en production).</p>
-      <button class="btn btn-gold" id="send-btn">Envoyer au client</button>
+      <p class="hint">Le statut passe à « Réalisée », puis un message prêt à envoyer s'ouvre dans WhatsApp ou votre messagerie.</p>
+      <button class="btn btn-gold" id="send-btn">Marquer comme réalisée</button>
+      <a class="btn btn-blue" id="send-link" target="_blank" rel="noopener" style="display:none;">Message</a>
     </div>
   </main>
 </div>
-<script src="../assets/js/store.js?v=20261231"></script>
-<script src="../assets/js/admin.js?v=20261231"></script>
+<script src="../assets/js/store.js?v=20261231c"></script>
+<script src="../assets/js/serveur.js?v=20261231c"></script>
+<script src="../assets/js/media.js?v=20261231c"></script>
+<script src="../assets/js/admin.js?v=20261231c"></script>
 <script>
-adminGuard();
+adminOuvrir(() => {
 adminRenderShell('medias.html', 'Photos & vidéos', 'Envoyez les preuves de distribution aux donateurs.');
 adminRenderMedias();
 document.getElementById('media-input').addEventListener('change', (e) => adminHandleMediaUpload(e.target.files));
 document.getElementById('send-btn').addEventListener('click', adminSendToClient);
+});
 </script>
 </body>
 </html>

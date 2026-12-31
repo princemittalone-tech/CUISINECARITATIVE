@@ -1,13 +1,19 @@
 /* ============================================================
-   CUISINE CARITATIVE — Store de données (démo front-end)
+   CUISINE CARITATIVE : données du site
    ------------------------------------------------------------
-   Tout est persisté dans le localStorage du navigateur. C'est un
-   prototype fonctionnel pour valider les parcours admin / donateur
-   avant de brancher une vraie base de données côté serveur.
-   Aucune donnée n'est partagée entre appareils ou navigateurs.
+   Contenu de départ (CC_SEED) et accès aux données (ccStore).
+   Quand la base en ligne est branchée, serveur.js apporte le vrai
+   contenu et enregistre les changements du gérant pour tous les
+   visiteurs. Sans elle, le site affiche le contenu de départ et les
+   demandes partent par WhatsApp.
    ============================================================ */
 
 const CC_DB_KEY = 'cc_db_v2';
+
+// À augmenter quand les textes publics ci-dessous changent : les visiteurs déjà venus reçoivent
+// alors la nouvelle version, sans toucher à leurs dons enregistrés.
+const CC_CONTENU_VERSION = 1;
+const CC_CONTENU_CLES = ['stats', 'contenu', 'articles', 'actions', 'packages', 'cagnottes', 'settings', 'site_images'];
 
 const CC_SEED = {
   packages: [
@@ -24,19 +30,87 @@ const CC_SEED = {
   commandes: [],
   medias: [],
   avis: [],
-  comptes: [],
   cagnottes: [
     { id:'cg-ramadan', nom:'Ramadan 2027 : 50 familles', description:"Panier repas pour la rupture du jeûne, distribué à 50 familles du quartier.", objectif:500000, collecte:0, contributeurs:0, actif:true },
   ],
   dons_horaire: [],
-  disponibilites: {},
+  regles_agenda: {},
   settings: {
     whatsapp_paiement: 'https://wa.me/22995047907',
     whatsapp_message: "Bonjour, je souhaite finaliser le paiement de mon don {ref} d'un montant de {montant}. Merci !",
   },
-  notifications: [],
-  analytics_pageviews: [],
-  analytics_clicks: [],
+  // ----- Contenu éditable depuis l'admin -----
+  actions: [],
+  site_images: {},
+  stats: {
+    accueil: [
+      { id:'sa-1', valeur:103400, suffixe:'+', libelle:'plats distribués depuis 2020' },
+      { id:'sa-2', valeur:1280, suffixe:'+', libelle:'familles soutenues' },
+    ],
+    galerie: [
+      { id:'sg-1', valeur:103400, suffixe:'+', libelle:'plats distribués' },
+      { id:'sg-2', valeur:1280, suffixe:'+', libelle:'familles soutenues' },
+    ],
+    // Rempli par le gérant quand un rapport vérifié est prêt ; rien ne s'affiche tant que la liste est vide.
+    transparence: { titre:'Rapport trimestriel', periode:'', lignes:[] },
+  },
+  contenu: {
+    contacts: [
+      { id:'ct-tel', libelle:'WhatsApp / téléphone', valeur:'+229 95 04 79 07', lien:'https://wa.me/22995047907', description:'Pour commander sans passer par le site, ou pour toute urgence.', affichage:'tous' },
+      { id:'ct-mail', libelle:'Email', valeur:'contact@cuisinecaritative.bj', lien:'mailto:contact@cuisinecaritative.bj', description:'', affichage:'tous' },
+      { id:'ct-zone', libelle:"Zone d'intervention", valeur:'Cotonou et périphérie proche, Bénin.', lien:'', description:'', affichage:'contact' },
+      { id:'ct-ville', libelle:'Adresse', valeur:'Cotonou, Bénin', lien:'', description:'', affichage:'pied' },
+    ],
+    reseaux: [
+      { id:'rs-wa', nom:'WhatsApp', icone:'whatsapp', url:'https://wa.me/22995047907' },
+    ],
+    footer: {
+      description:"Depuis 2020, Cuisine Caritative prépare et distribue des repas et des vivres à Cotonou. Nous transformons ce service de terrain en un geste de don simple, sécurisé et suivi, accessible à toute personne où qu'elle soit.",
+      copyright:'© 2026 Cuisine Caritative. Tous droits réservés.',
+      signature:'Fait avec soin à Cotonou 🇧🇯',
+    },
+    apropos: {
+      hero_badge:'Notre histoire',
+      hero_titre:"Née d'un geste de quartier, devenue un service accessible à tous",
+      hero_texte:"Cuisine Caritative a démarré en 2020 comme un petit service artisanal : préparer des repas et distribuer des vivres à Cotonou, à la demande, par téléphone. Aujourd'hui, ce même geste se programme en ligne, où que vous soyez.",
+      timeline:[
+        { id:'tl-1', annee:'2020', texte:"Premiers paniers repas distribués dans le quartier d'Akpakpa, sur demande directe de familles et de proches endeuillés." },
+        { id:'tl-2', annee:'2021 – 2022', texte:"Le bouche-à-oreille et WhatsApp deviennent le principal canal de commande ; la demande dépasse la capacité de coordination manuelle." },
+        { id:'tl-3', annee:'2023 – 2025', texte:"Structuration de l’entreprise, mise en place d'un suivi photo systématique et premiers partenariats avec des écoles et leaders de quartier." },
+        { id:'tl-4', annee:'2026', texte:"Lancement de la plateforme en ligne : commande en quelques étapes, échange sur WhatsApp, numéro de suivi et fonctionnalité « 1h de mon salaire »." },
+      ],
+      mission_titre:"Rendre l'aumône aussi simple qu'un geste du quotidien",
+      mission_paragraphes:[
+        "Nous croyons que la générosité ne devrait jamais être freinée par le manque de temps, de contacts ou d'organisation. Notre rôle est de porter cette logistique à votre place, avec la même rigueur que si vous étiez sur place.",
+        "Nos valeurs : dignité des bénéficiaires, transparence sur l'usage des fonds, et respect des traditions religieuses et culturelles qui donnent son sens à l'aumône.",
+      ],
+      engagements_titre:'Comment nous protégeons la confiance qui nous est accordée',
+      engagements:[
+        { id:'en-1', icone:'shield', titre:'Transparence financière', texte:"Vous savez ce que votre don finance, et vous recevez la preuve de sa réalisation." },
+        { id:'en-2', icone:'heart', titre:'Dignité des bénéficiaires', texte:'Aucune image misérabiliste ; visages floutés sans autorisation explicite.' },
+        { id:'en-3', icone:'eye', titre:'Vérification humaine', texte:'Familles identifiées via des leaders de quartier, écoles et ONG locales.' },
+      ],
+      equipe_titre:'Une petite équipe de terrain, présente depuis le premier jour',
+      equipe_texte:"Fondée par une équipe basée à Cotonou, Cuisine Caritative reste avant tout une entreprise de terrain : ce sont les mêmes personnes qui cuisinent, distribuent et prennent les photos de vos dons.",
+      signalement_badge:'Signaler une famille',
+      signalement_titre:'Vous connaissez une famille dans le besoin ?',
+      signalement_texte:"Le site n'est pas qu'une boutique de dons : c'est aussi un outil communautaire. Signalez-nous une situation dans votre quartier, en toute confidentialité.",
+    },
+  },
+  articles: [
+    { id:'ar-1', titre:"Pourquoi l'aumône garde tout son sens même donnée à distance", date:'2026-09-05', auteur:'Équipe Cuisine Caritative', tone:1, mediaId:'', publie:true,
+      extrait:"Un proche loin de Cotonou peut-il vraiment « faire » une aumône sans y être ? Retour sur ce que la tradition en dit, et ce que la technologie change — ou pas.",
+      contenu:"Un proche loin de Cotonou peut-il vraiment « faire » une aumône sans y être ? Retour sur ce que la tradition en dit, et ce que la technologie change — ou pas." },
+    { id:'ar-3', titre:'Comment nous identifions les familles réellement dans le besoin', date:'2026-08-02', auteur:'Équipe Cuisine Caritative', tone:3, mediaId:'', publie:true,
+      extrait:"Ni au hasard, ni sur simple déclaration : notre méthode de vérification s'appuie sur des relais de quartier, des écoles et des ONG locales.",
+      contenu:"Ni au hasard, ni sur simple déclaration : notre méthode de vérification s'appuie sur des relais de quartier, des écoles et des ONG locales." },
+    { id:'ar-5', titre:"Ce qu'une entreprise gagne à structurer son action caritative", date:'2026-07-01', auteur:'Équipe Cuisine Caritative', tone:5, mediaId:'', publie:true,
+      extrait:"Budget RSE, rapport d'impact, image de marque : pourquoi de plus en plus d'entreprises locales choisissent de sous-traiter leur générosité.",
+      contenu:"Budget RSE, rapport d'impact, image de marque : pourquoi de plus en plus d'entreprises locales choisissent de sous-traiter leur générosité." },
+    { id:'ar-6', titre:'Photographier la pauvreté sans l\'exploiter', date:'2026-06-18', auteur:'Équipe Cuisine Caritative', tone:6, mediaId:'', publie:true,
+      extrait:"Nos règles internes pour raconter une distribution sans misérabilisme : cadrage, consentement, floutage des visages d'enfants.",
+      contenu:"Nos règles internes pour raconter une distribution sans misérabilisme : cadrage, consentement, floutage des visages d'enfants." },
+  ],
 };
 
 function ccLocalDateString(date = new Date()){
@@ -44,49 +118,40 @@ function ccLocalDateString(date = new Date()){
   return new Date(date.getTime() - offset).toISOString().slice(0, 10);
 }
 
-// Pré-remplit quelques jours disponibles pour la démo (les 3 prochaines semaines,
-// dimanches fermés) — l'admin peut ensuite tout reconfigurer depuis l'agenda.
-function ccGenerateSeedDisponibilites(){
+// Jours ouverts : 4 dons par jour, sauf le dimanche, de 3 à 60 jours à l'avance.
+// Les jours modifiés par le gérant (regles) passent avant ; 0 ferme la date.
+function ccDisponibilites(regles){
   const dates = {};
   const today = new Date();
-  for(let i = 1; i <= 21; i++){
+  for(let i = 3; i <= 60; i++){
     const d = new Date(today);
     d.setDate(d.getDate() + i);
-    if(d.getDay() === 0) continue; // dimanche fermé par défaut
-    const iso = ccLocalDateString(d);
-    dates[iso] = 4; // capacité par défaut : 4 commandes / jour
+    if(d.getDay() !== 0) dates[ccLocalDateString(d)] = 4;
   }
+  Object.entries(regles || {}).forEach(([iso, cap]) => { if(cap > 0) dates[iso] = Number(cap); else delete dates[iso]; });
   return dates;
 }
 
+// Rempli par serveur.js dans l'espace gérant : les données viennent alors du serveur, pas du navigateur
+let ccMemoire = null;
+
 function ccLoadDb(){
-  try{
-    const raw = localStorage.getItem(CC_DB_KEY);
-    if(!raw){
-      const fresh = JSON.parse(JSON.stringify(CC_SEED));
-      fresh.disponibilites = ccGenerateSeedDisponibilites();
-      fresh._disponibilites_init = true;
-      localStorage.setItem(CC_DB_KEY, JSON.stringify(fresh));
-      return fresh;
-    }
-    const parsed = JSON.parse(raw);
-    // Complète les collections manquantes si le schéma évolue
-    Object.keys(CC_SEED).forEach(k => { if(!(k in parsed)) parsed[k] = CC_SEED[k]; });
-    if(!parsed._disponibilites_init){
-      parsed.disponibilites = ccGenerateSeedDisponibilites();
-      parsed._disponibilites_init = true;
-    }
-    return parsed;
-  } catch(e){
-    console.error('Erreur de lecture du store', e);
-    const fresh = JSON.parse(JSON.stringify(CC_SEED));
-    fresh.disponibilites = ccGenerateSeedDisponibilites();
-    fresh._disponibilites_init = true;
-    return fresh;
+  if(ccMemoire) return ccMemoire;
+  let db;
+  try{ db = JSON.parse(localStorage.getItem(CC_DB_KEY)); }catch(e){ console.error('Erreur de lecture du store', e); }
+  if(!db || typeof db !== 'object') db = {};
+  // Complète les collections manquantes si le schéma évolue
+  Object.keys(CC_SEED).forEach(k => { if(!(k in db)) db[k] = JSON.parse(JSON.stringify(CC_SEED[k])); });
+  if(!db._en_ligne && db._contenu_version !== CC_CONTENU_VERSION){
+    CC_CONTENU_CLES.forEach(k => { db[k] = JSON.parse(JSON.stringify(CC_SEED[k])); });
+    db._contenu_version = CC_CONTENU_VERSION;
   }
+  db.disponibilites = ccDisponibilites(db.regles_agenda);
+  return db;
 }
 
 function ccSaveDb(db){
+  if(ccMemoire){ ccServeur.pousser(); return true; }
   try{
     localStorage.setItem(CC_DB_KEY, JSON.stringify(db));
     return true;
@@ -98,11 +163,6 @@ function ccSaveDb(db){
 
 const ccStore = {
   get(){ return ccLoadDb(); },
-
-  resetDemo(){
-    localStorage.setItem(CC_DB_KEY, JSON.stringify(CC_SEED));
-    return ccLoadDb();
-  },
 
   // ---------- Packages ----------
   getPackages(onlyActive){
@@ -136,11 +196,7 @@ const ccStore = {
   updateCommandeStatut(ref, statut){
     const db = ccLoadDb();
     const c = db.commandes.find(c => c.ref === ref);
-    if(c){ c.statut = statut; ccSaveDb(db); }
-  },
-  countCommandesOnDate(dateIso){
-    const db = ccLoadDb();
-    return db.commandes.filter(c => c.date === dateIso).length;
+    if(c){ c.statut = statut; if(ccMemoire) return ccServeur.statut(ref, statut); ccSaveDb(db); }
   },
 
   // ---------- Cagnottes (dons "1h de mon salaire") ----------
@@ -171,37 +227,29 @@ const ccStore = {
   addDonHoraire(don){
     const db = ccLoadDb();
     db.dons_horaire.unshift(don);
-    const cg = db.cagnottes.find(c => c.id === don.cagnotteId);
-    if(cg){ cg.collecte = (cg.collecte||0) + Number(don.montant||0); cg.contributeurs = (cg.contributeurs||0) + 1; }
     ccSaveDb(db);
   },
   updateDonHoraireStatut(ref, statut){
     const db = ccLoadDb();
     const d = db.dons_horaire.find(d => d.ref === ref);
-    if(d){ d.statut = statut; ccSaveDb(db); }
+    if(d){ d.statut = statut; if(ccMemoire) return ccServeur.statut(ref, statut); ccSaveDb(db); }
   },
 
   // ---------- Disponibilités (agenda admin) ----------
   getDisponibilites(){ return ccLoadDb().disponibilites; },
   setDateCapacite(dateIso, capacite){
     const db = ccLoadDb();
-    if(capacite > 0) db.disponibilites[dateIso] = capacite;
-    else delete db.disponibilites[dateIso];
+    db.regles_agenda[dateIso] = Math.max(0, Number(capacite) || 0);
+    db.disponibilites = ccDisponibilites(db.regles_agenda);
     ccSaveDb(db);
   },
-  isDateDisponible(dateIso){
+  // Dons déjà prévus ce jour-là (compte du serveur quand il est branché)
+  prisLe(dateIso){
     const db = ccLoadDb();
-    const cap = db.disponibilites[dateIso];
-    if(!cap) return false;
-    const pris = db.commandes.filter(c => c.date === dateIso).length;
-    return pris < cap;
+    return db._pris ? (db._pris[dateIso] || 0) : db.commandes.filter(c => c.date === dateIso).length;
   },
-  getPlacesRestantes(dateIso){
-    const db = ccLoadDb();
-    const cap = db.disponibilites[dateIso] || 0;
-    const pris = db.commandes.filter(c => c.date === dateIso).length;
-    return Math.max(0, cap - pris);
-  },
+  isDateDisponible(dateIso){ return this.getPlacesRestantes(dateIso) > 0; },
+  getPlacesRestantes(dateIso){ return Math.max(0, (ccLoadDb().disponibilites[dateIso] || 0) - this.prisLe(dateIso)); },
 
   // ---------- Paramètres (lien WhatsApp de paiement, etc.) ----------
   getSettings(){ return ccLoadDb().settings; },
@@ -220,14 +268,6 @@ const ccStore = {
     return ccSaveDb(db);
   },
 
-  // ---------- Notifications (traçabilité des envois aux clients) ----------
-  addNotification(note){
-    const db = ccLoadDb();
-    db.notifications.unshift(note);
-    ccSaveDb(db);
-  },
-  getNotifications(){ return ccLoadDb().notifications; },
-
   // ---------- Avis ----------
   getAvis(onlyPublished){
     const db = ccLoadDb();
@@ -241,78 +281,69 @@ const ccStore = {
   setAvisPublie(id, publie){
     const db = ccLoadDb();
     const a = db.avis.find(a => a.id === id);
-    if(a){ a.publie = publie; ccSaveDb(db); }
+    if(a){ a.publie = publie; if(ccMemoire) return ccServeur.publierAvis(id, publie); ccSaveDb(db); }
   },
 
-  // ---------- Comptes donateurs ----------
-  getComptes(){ return ccLoadDb().comptes; },
-  findCompte(email){
-    const e = (email || '').trim().toLowerCase();
-    return ccLoadDb().comptes.find(c => c.email.toLowerCase() === e);
-  },
-  createCompte(compte){
+  // ---------- Nos actions (galerie photos / vidéos) ----------
+  getActions(){ return ccLoadDb().actions; },
+  getActionById(id){ return ccLoadDb().actions.find(a => a.id === id); },
+  saveAction(action){
     const db = ccLoadDb();
-    db.comptes.push(compte);
-    ccSaveDb(db);
+    const i = db.actions.findIndex(a => a.id === action.id);
+    if(i >= 0) db.actions[i] = action; else db.actions.unshift(action);
+    return ccSaveDb(db);
+  },
+  deleteAction(id){
+    const db = ccLoadDb();
+    db.actions = db.actions.filter(a => a.id !== id);
+    return ccSaveDb(db);
   },
 
-  // ---------- Analytics ----------
-  logPageview(page){
+  // ---------- Images personnalisées du site (emplacements) ----------
+  getSiteImages(){ return ccLoadDb().site_images || {}; },
+  setSiteImage(slotId, data){
     const db = ccLoadDb();
-    db.analytics_pageviews.push({ page, ts: Date.now() });
-    if(db.analytics_pageviews.length > 4000) db.analytics_pageviews.splice(0, 1000);
-    ccSaveDb(db);
+    if(!db.site_images) db.site_images = {};
+    if(data) db.site_images[slotId] = data; else delete db.site_images[slotId];
+    return ccSaveDb(db);
   },
-  logClick(entry){
+
+  // ---------- Statistiques éditables ----------
+  getStats(){ return ccLoadDb().stats; },
+  saveStats(stats){
     const db = ccLoadDb();
-    db.analytics_clicks.push({ ...entry, ts: Date.now() });
-    if(db.analytics_clicks.length > 4000) db.analytics_clicks.splice(0, 1000);
-    ccSaveDb(db);
+    db.stats = stats;
+    return ccSaveDb(db);
   },
-  getAnalytics(){
+
+  // ---------- Contenu éditorial (contacts, réseaux, À propos, pied de page) ----------
+  getContenu(){ return ccLoadDb().contenu; },
+  saveContenu(contenu){
     const db = ccLoadDb();
-    return { pageviews: db.analytics_pageviews, clicks: db.analytics_clicks };
+    db.contenu = contenu;
+    return ccSaveDb(db);
   },
-  clearAnalytics(){
+
+  // ---------- Articles du blog ----------
+  getArticles(onlyPublished){
+    const list = ccLoadDb().articles.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    return onlyPublished ? list.filter(a => a.publie) : list;
+  },
+  getArticleById(id){ return ccLoadDb().articles.find(a => a.id === id); },
+  saveArticle(article){
     const db = ccLoadDb();
-    db.analytics_pageviews = [];
-    db.analytics_clicks = [];
-    ccSaveDb(db);
+    const i = db.articles.findIndex(a => a.id === article.id);
+    if(i >= 0) db.articles[i] = article; else db.articles.unshift(article);
+    return ccSaveDb(db);
+  },
+  deleteArticle(id){
+    const db = ccLoadDb();
+    db.articles = db.articles.filter(a => a.id !== id);
+    return ccSaveDb(db);
   },
 
   // ---------- Export ----------
   exportAll(){ return ccLoadDb(); },
-};
-
-// ---------- Session courante (admin + client) ----------
-const ccSession = {
-  isAdmin(){ return sessionStorage.getItem('cc_admin') === '1'; },
-  loginAdmin(pass){
-    // Démo uniquement — un vrai back-office doit authentifier côté serveur.
-    if(pass === 'caritative2026'){ sessionStorage.setItem('cc_admin', '1'); return true; }
-    return false;
-  },
-  logoutAdmin(){ sessionStorage.removeItem('cc_admin'); },
-
-  currentClient(){
-    const raw = localStorage.getItem('cc_client_session');
-    return raw ? JSON.parse(raw) : null;
-  },
-  loginClient(email, motdepasse){
-    const compte = ccStore.findCompte(email);
-    if(compte && compte.motdepasse === motdepasse){
-      localStorage.setItem('cc_client_session', JSON.stringify({ email: compte.email, nom: compte.nom }));
-      return true;
-    }
-    return false;
-  },
-  registerClient(nom, email, motdepasse){
-    if(ccStore.findCompte(email)) return false;
-    ccStore.createCompte({ email, nom, motdepasse });
-    localStorage.setItem('cc_client_session', JSON.stringify({ email, nom }));
-    return true;
-  },
-  logoutClient(){ localStorage.removeItem('cc_client_session'); },
 };
 
 // ---------- Utilitaires ----------

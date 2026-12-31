@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Images du site — Admin Cuisine Caritative</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/logo-icone.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231c">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <h1 id="admin-title">Images du site</h1>
+        <p id="admin-subtitle" class="hint">Remplacez les images synthétiques placées sur le site par vos propres photos.</p>
+      </div>
+      
+    </div>
+
+    <div class="admin-card">
+      <h3>Emplacements d'images</h3>
+      <p class="card-sub">Chaque emplacement affiche par défaut une image synthétique. Choisissez votre image pour la remplacer — le changement est immédiat et vous pouvez toujours revenir à l'image d'origine.</p>
+      <div id="slots-list"></div>
+    </div>
+    <div class="admin-card" style="background:var(--sand); border-style:dashed;">
+      <h3>Et les images de la galerie et du blog ?</h3>
+      <p class="card-sub" style="margin-bottom:12px;">Elles se gèrent directement avec leur contenu : chaque photo/vidéo de « Nos actions » et chaque article de blog a sa propre image.</p>
+      <a class="btn btn-sm btn-blue" href="actions.html">Gérer Nos actions</a>
+      <a class="btn btn-sm btn-outline" href="articles.html">Gérer le blog</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/store.js?v=20261231c"></script>
+<script src="../assets/js/serveur.js?v=20261231c"></script>
+<script src="../assets/js/media.js?v=20261231c"></script>
+<script src="../assets/js/admin.js?v=20261231c"></script>
+<script src="../assets/js/admin-content.js?v=20261231c"></script>
+<script>
+adminOuvrir(() => {
+adminRenderShell('images.html', 'Images du site', 'Remplacez les images synthétiques placées sur le site par vos propres photos.');
+adminInitImages();
+});
+</script>
+</body>
+</html>

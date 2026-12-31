@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>À propos, contacts & réseaux — Admin Cuisine Caritative</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/logo-icone.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261231c">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <h1 id="admin-title">À propos, contacts & réseaux</h1>
+        <p id="admin-subtitle" class="hint">Modifiez les textes de la page À propos, les contacts, les réseaux sociaux et le pied de page.</p>
+      </div>
+      <button type="button" class="btn btn-gold" onclick="adminSaveContenu()">Enregistrer les modifications</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button type="button" class="active" data-tab="apropos">Page À propos</button>
+      <button type="button" data-tab="contacts">Contacts</button>
+      <button type="button" data-tab="reseaux">Réseaux sociaux</button>
+      <button type="button" data-tab="pied">Pied de page</button>
+    </div>
+
+    <div data-panel="apropos">
+      <div class="admin-card">
+        <h3>En-tête</h3>
+        <div class="field"><label for="ap-badge">Étiquette</label><input type="text" id="ap-badge"></div>
+        <div class="field"><label for="ap-titre">Titre principal</label><input type="text" id="ap-titre"></div>
+        <div class="field"><label for="ap-texte">Texte d'introduction</label><textarea id="ap-texte" rows="3"></textarea></div>
+      </div>
+      <div class="admin-card">
+        <h3>Notre histoire (chronologie)</h3>
+        <div class="row-editor" id="ap-timeline-rows"></div>
+      </div>
+      <div class="admin-card">
+        <h3>Notre mission</h3>
+        <div class="field"><label for="ap-mission-titre">Titre</label><input type="text" id="ap-mission-titre"></div>
+        <div class="row-editor" id="ap-mission-rows"></div>
+      </div>
+      <div class="admin-card">
+        <h3>Nos engagements</h3>
+        <div class="field"><label for="ap-eng-titre">Titre de la section</label><input type="text" id="ap-eng-titre"></div>
+        <div class="row-editor" id="ap-eng-rows"></div>
+      </div>
+      <div class="admin-card">
+        <h3>L'équipe</h3>
+        <div class="field"><label for="ap-equipe-titre">Titre</label><input type="text" id="ap-equipe-titre"></div>
+        <div class="field"><label for="ap-equipe-texte">Texte</label><textarea id="ap-equipe-texte" rows="3"></textarea></div>
+      </div>
+      <div class="admin-card">
+        <h3>Encart « Signaler une famille »</h3>
+        <div class="field"><label for="ap-signal-badge">Étiquette</label><input type="text" id="ap-signal-badge"></div>
+        <div class="field"><label for="ap-signal-titre">Titre</label><input type="text" id="ap-signal-titre"></div>
+        <div class="field"><label for="ap-signal-texte">Texte</label><textarea id="ap-signal-texte" rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <div data-panel="contacts" style="display:none;">
+      <div class="admin-card">
+        <h3>Contacts</h3>
+        <p class="card-sub">Affichés dans le pied de page de toutes les pages et sur la page Contact. Pour un numéro, le lien est de la forme <code>tel:+22997000000</code> ; pour un email <code>mailto:adresse@exemple.com</code>.</p>
+        <div class="row-editor" id="ct-rows"></div>
+      </div>
+    </div>
+
+    <div data-panel="reseaux" style="display:none;">
+      <div class="admin-card">
+        <h3>Réseaux sociaux</h3>
+        <p class="card-sub">Icônes affichées dans le pied de page et sur la page Contact.</p>
+        <div class="row-editor" id="rs-rows"></div>
+      </div>
+    </div>
+
+    <div data-panel="pied" style="display:none;">
+      <div class="admin-card">
+        <h3>Pied de page</h3>
+        <div class="field"><label for="ft-description">Présentation de l'organisation</label><textarea id="ft-description" rows="4"></textarea></div>
+        <div class="field"><label for="ft-copyright">Mention de copyright</label><input type="text" id="ft-copyright"></div>
+        <div class="field"><label for="ft-signature">Signature</label><input type="text" id="ft-signature"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:40px;"><button type="button" class="btn btn-gold" onclick="adminSaveContenu()">Enregistrer les modifications</button></div>
+  </main>
+</div>
+<script src="../assets/js/store.js?v=20261231c"></script>
+<script src="../assets/js/serveur.js?v=20261231c"></script>
+<script src="../assets/js/media.js?v=20261231c"></script>
+<script src="../assets/js/admin.js?v=20261231c"></script>
+<script src="../assets/js/admin-content.js?v=20261231c"></script>
+<script>
+adminOuvrir(() => {
+adminRenderShell('contenu.html', 'À propos, contacts & réseaux', 'Modifiez les textes de la page À propos, les contacts, les réseaux sociaux et le pied de page.');
+adminInitContenu();
+});
+</script>
+</body>
+</html>

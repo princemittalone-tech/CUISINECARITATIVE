@@ -12,6 +12,11 @@ function ccRenderCalendar(containerId, opts){
   opts = opts || {};
   const mode = opts.mode || 'client';
   let viewDate = opts.initialDate ? new Date(opts.initialDate) : new Date();
+  {
+    // Ouvre le mois du jour choisi, ou celui du premier jour encore libre
+    const premier = opts.selectedDate || Object.keys(ccStore.getDisponibilites()).sort().find(iso => ccStore.isDateDisponible(iso));
+    if(premier) viewDate = new Date(premier + 'T12:00:00');
+  }
   viewDate.setDate(1);
   let selected = opts.selectedDate || null;
 
@@ -43,7 +48,7 @@ function ccRenderCalendar(containerId, opts){
 
       if(mode === 'client'){
         const cap = db.disponibilites[iso] || 0;
-        const pris = db.commandes.filter(c => c.date === iso).length;
+        const pris = ccStore.prisLe(iso);
         const restant = cap - pris;
         if(isPast || cap === 0 || restant <= 0){
           cls += ' cal-unavailable';
